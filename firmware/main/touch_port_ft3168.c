@@ -115,7 +115,9 @@ static int  s_adv_act;                            /* the ADVANCED page's CELL / 
 static int  s_set_what, s_set_val;                /* a segment tapped: SET_TAP_* + value, for main */
 static bool s_pill;                               /* main.c drew the battery pill this frame: a tap on it is its page's */
 static bool s_bat; static int64_t s_bat_us;       /* the battery page up, and since when (it closes itself) */
+#if CONFIG_POCKET_TANK_320X240
 static bool s_swallow;                            /* the tank just lit from the dark: no gesture until the glass is clear */
+#endif
 #define BATTERY_PAGE_US (30LL * 1000000)
 #define CONFIRM_TIMEOUT_US (20LL * 1000000)
 static int  s_q;                                  /* the picture's quarter turns (tank_orient): 2 = flipped, 1 / 3 = on a side */
@@ -832,13 +834,13 @@ bool touch_port_lock_hint(void) { return s_tlock && s_tlock_us && esp_timer_get_
  * CONFIRM_TIMEOUT_US. */
 #define TOUCH_LOCK_HOLD_US 5000000
 #define TOUCH_LOCK_HOLD_SLOP 24                           /* px the finger may roll and still be "still" (a tap's own slop) */
-static bool s_tlock_held, s_tlock_open;                   /* this press already asked; the ask, for main.c */
 #if CONFIG_POCKET_TANK_320X240
+static bool s_tlock_held, s_tlock_open;                   /* this press already asked; the ask, for main.c */
 static bool s_hold_moved;                                 /* (this fork) this press has left its slop once: no still finger again */
 #define XT_BACK_PX 56                                     /* (this fork) an experimental tank's way back: a press that lands in the
                                                              glass's bottom-left square this wide (render_xt_notice names it) */
-#endif
 bool touch_port_take_lock_open(void) { bool o = s_tlock_open; s_tlock_open = false; return o; }
+#endif
 bool touch_port_read_raw(float *x, float *y) {
     uint16_t px[1], py[1];
     if (!panel_read(px, py)) return false;
@@ -869,6 +871,13 @@ static bool bare_button_at(const tank_t *t, float x, float y) {
 }
 void touch_port_spend_press(void) { s_press_spent = true; }
 
+/* (this fork) the 320x240 boards' SCREEN and SLEEP rows named in the settings log line below, ahead of its last
+   answer; empty on upstream's boards, whose line is then upstream's as written */
+#if CONFIG_POCKET_TANK_320X240
+#define SET_TAP_FORK_LOG(r) r == SET_TAP_FLIP ? "screen" : r == SET_TAP_SLEEP ? "sleep" :
+#else
+#define SET_TAP_FORK_LOG(r)
+#endif
 /* call every frame from the tank task */
 void touch_port_poll(tank_t *t) {
     int64_t now = esp_timer_get_time();
@@ -892,12 +901,14 @@ void touch_port_poll(tank_t *t) {
 #endif
     uint16_t x[1], y[1];
     bool touched = panel_read(x, y);
+#if CONFIG_POCKET_TANK_320X240
     if (s_swallow) {                            /* the finger from the dark (touch_port_swallow): no press, */
         if (!touched) s_swallow = false;        /* no tap, no hold - the next touch is a fresh one */
         s_down = false; s_held_page = false; s_page_gone = false;
         s_fdown = false;                        /* ... and none for the pages that follow the finger (touch_port_finger) */
         return;
     }
+#endif
     /* portrait panel (px,py) -> landscape tank (tx,ty): tx = TANK_W-1-py, ty = px;
      * flipped screen: mirror both, so downstream gestures live in displayed space */
     float tx = s_lx, ty = s_ly;
@@ -1028,7 +1039,7 @@ void touch_port_poll(tank_t *t) {
                                                   : r == SET_TAP_FEED ? "auto feed (1 = on)" : r == SET_TAP_ROTATE ? "rotation (1 = locked)"
                                                   : r == SET_TAP_UPDATES ? "UPDATES" : r == SET_TAP_LINK ? "LINK" : r == SET_TAP_GFX ? "graphics quality (1 low .. 3 high)"
                                                   : r == SET_TAP_VIG ? "vignette (1 = on)" : r == SET_TAP_GFX_PAGE ? "the GRAPHICS page (1 = opened, 0 = BACK)"
-                                                  : r == SET_TAP_FLIP ? "screen" : r == SET_TAP_SLEEP ? "sleep" : "idle seconds", v);
+                                                  : SET_TAP_FORK_LOG(r) "idle seconds", v);
         if (r == SET_TAP_CLOSE && s_set_from_shelf) { s_set = false; s_set_from_shelf = false; s_shelf_return = true; spent_lift_set(&s_back); }   /* opened by MY TANKS's cog (0.4.2, Strato 11-12): CLOSE goes back there (main.c takes it) */
         else if (r == SET_TAP_CLOSE) { s_set = false; s_ms = !s_jelly; spent_lift_set(&s_back); }   /* back to the milestones page (2026-09-16); the release is spent
                                                                        (a jelly tank has no keeper page: back to the jellies) */
@@ -1623,9 +1634,11 @@ bool touch_port_battery(void) { return s_bat; }
 void touch_port_show_battery(bool on) { s_bat = on; if (on) { s_bat_us = esp_timer_get_time(); s_sel = -1; } }
 
 /* ---- the dark (touch_port.h; main.c's enter_dark) ----
- * The firmware's alone: the simulator's --selftest-touch-port builds this file on the host (TOUCH_PORT_HOST), where
- * nothing goes dark and its stand-in ESP-IDF has neither esp_lcd_touch_get_data nor the board's INT pin. */
-#ifndef TOUCH_PORT_HOST
+ * (this fork) A 320 x 240 board's alone, the only boards that go dark (the sleep modes SCREEN and LIGHT, the SLEEP
+ * row: enter_dark is compiled for nothing else), and the firmware's alone: the simulator's --selftest-touch-port
+ * builds this file on the host (TOUCH_PORT_HOST), where nothing goes dark and its stand-in ESP-IDF has neither
+ * esp_lcd_touch_get_data nor the board's INT pin. */
+#if CONFIG_POCKET_TANK_320X240 && !defined(TOUCH_PORT_HOST)
 bool touch_port_finger_now(void) {
     if (!s_tp) return false;
 #if CONFIG_POCKET_TANK_WST_320X240
@@ -1647,7 +1660,6 @@ bool touch_port_finger_now(void) {
     return esp_lcd_touch_get_data(s_tp, point, &n, 1) == ESP_OK && n > 0;
 }
 void touch_port_swallow(void) { s_swallow = true; }
-#if CONFIG_POCKET_TANK_320X240
 /* The touch controller's INT, PIN_TP_INT in board_pins.h, which the game
  * never uses: it polls. A floating or dead line costs nothing: the pull-up
  * keeps it high, main.c never arms a line that already reads low, and the
@@ -1678,7 +1690,4 @@ int touch_port_wake_gpio(void) {
     }
     return PIN_TP_INT;
 }
-#else
-int touch_port_wake_gpio(void) { return -1; }    /* the AMOLED's INT is not in use, and display_port_sleep holds its touch in reset */
-#endif
-#endif  /* TOUCH_PORT_HOST */
+#endif  /* the dark: a 320 x 240 board's firmware */
