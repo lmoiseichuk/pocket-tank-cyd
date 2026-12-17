@@ -3680,6 +3680,14 @@ static void notice_burst(void) {
     touch_port_debug_burst_off(off);
     int n = 0, want = 0;
     bare(); notice_sync(&T);
+#if HB_320X240
+    /* (this fork) the fish wait off the card and the surface, where a firm press's cases put them: on this glass the card's
+       middle (160,116), where the cases tap the card, stands 19 px from fish 1's starting spot, inside a fish's 38 px tap (on
+       the 1.8 the nearest fish is 47 px from it). The control (PT_BURST_OFF, the group alone, as make check runs it) closes
+       the card at A's first tap, so A's tap on the card opened fish 1's stats card, whose two columns cover the surface point
+       (20,13): B1's feeding tap opened the keeper page, and every case after ran under it - B2 and C2 failed too */
+    for (int i = 0; i < T.n_fish; i++) { T.fish[i].x = TANK_W * 0.85f; T.fish[i].y = TANK_H * 0.8f; }
+#endif
     nb_clear();
     g_frame_hook = nb_hook;
     /* a surface point off the card, and the card's own middle (the card is up to find them) */
