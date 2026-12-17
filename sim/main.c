@@ -10046,6 +10046,14 @@ static int selftest_den(const char *prefix) {
             else if (cell < 28) { const int k = cell - 24; kind = k < 2 ? (k ? C_NIGHT : C_DRAG) : C_CORAL; if (kind == C_CORAL) { item = 3; front = k == 2; } }
             else { kind = C_MOVE + (cell - 28); front = 0; item = kind == C_UPGRADE ? 2 : 3; stage = kind == C_UPGRADE ? 1 : 2; }
             float sx = X;
+#ifdef CONFIG_POCKET_TANK_320X240
+            if (kind == C_DEN && crab && front) sx = X + 12;    /* (this fork) the stone beside the crab: the crab roosting in a castle IN
+                                                                   FRONT's den hides the stone at the den's middle but for 1 px here,
+                                                                   (160,227), under the staging's 10 - and on the 1.8 too only 1 px of
+                                                                   stone shows: its 15 are that one and 14 of the crab's own red, a colour
+                                                                   step apart over the stone. Under the den's right side 30 px of it show
+                                                                   beside the crab's claw, 5 in the den's middle, at every stage */
+#endif
             DEN_STAGE(stage, front ? DECOR_Z_FRONT : DECOR_Z_BACK, kind == C_NIGHT); if (crab) DEN_CRAB();
             if (kind == C_NIGHT) { tank.sd_unlocks |= SD_ITEM_PUMPKIN; tank_pumpkin_place(&tank); tank_decor_set(&tank, 8, X - 120, DECOR_Z_BACK); }
             if (item == 3) { tank.sd_unlocks &= ~(uint32_t)SD_ITEM_CASTLE; tank.sd_unlocks |= SD_ITEM_CORAL; tank_coral_place(&tank); tank_decor_set(&tank, 3, X, front ? DECOR_Z_FRONT : DECOR_Z_BACK); }
@@ -10090,9 +10098,17 @@ static int selftest_den(const char *prefix) {
             }
             if (has) h.sd_unlocks &= ~(item == 2 ? (uint32_t)SD_ITEM_CASTLE : (uint32_t)SD_ITEM_CORAL);
             AS_R(&h, S0, false);
+#ifdef CONFIG_POCKET_TANK_320X240
+            const int ft_w = 3;   /* (this fork) by three pixels here: a seagrass nub (a bed at growth 0 still draws one, render.c) stands
+                                     over the stage-2 castle BEHIND's right foot - bed 2's third frond, at x 222 - in both frames alike,
+                                     so the castle's pixel under it at (222,223), which the cut rightly takes, stands 3 px from the rest
+                                     of its drawn footprint; on the 1.8 every pixel the cut takes stands 2 px from it at most */
+#else
+            const int ft_w = 2;
+#endif
             for (int y = 0; y < TANK_H; y++) for (int x = 0; x < TANK_W; x++) {   /* the drawn footprint, widened by two pixels */
                 bool f_ = false;
-                for (int dy = -2; dy <= 2 && !f_; dy++) for (int dx = -2; dx <= 2 && !f_; dx++) {
+                for (int dy = -ft_w; dy <= ft_w && !f_; dy++) for (int dx = -ft_w; dx <= ft_w && !f_; dx++) {
                     const int xx = x + dx, yy = y + dy;
                     f_ = xx >= 0 && yy >= 0 && xx < TANK_W && yy < TANK_H && S1[yy * TANK_W + xx] != S0[yy * TANK_W + xx];
                 }
