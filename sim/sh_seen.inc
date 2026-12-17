@@ -132,12 +132,25 @@ static int selftest_sh_seen(int hours) {
             sh_seen_tank(777 + m, m, 0.6f, true);
             long s = 0, h = 0, hp = 0; int run = 0;
             for (long n = 0; n < (long)hours * 3600 * 25; n++) {
+#ifdef CONFIG_POCKET_TANK_320X240
+                const bool settled = tank.sh_mode == SH_PERCH;               /* (this fork) a hold counts from its second frame: the frame
+                                                                         it settles in is drawn before its stacks are taken (seahorse_depth
+                                                                         runs at the next tick's start). Here its stack changes as it
+                                                                         settles on a post (tank.c, THE BED'S STACK's 320 x 240 branch),
+                                                                         so after a swim behind the pieces that frame is the swim's last,
+                                                                         hidden, and a 10 s sample lands on one now and then by chance. It
+                                                                         still counts off the glass */
+#endif
                 tank_tick(&tank, 0.04f, advisor_rules); tank.light_override = true; tank.light_on = true; tank.night = false;
                 if (n % 1500 == 0) for (int b = 0; b < tank_veg_beds(&tank); b++) tank_veg_set(&tank, b, 0.6f);
                 if (n % 250) continue;
                 const long d = sh_seen_glass(A, B);
                 const bool leaf = tank.sh_akind == SH_ANCHOR_BLADE;           /* (a frond: a sword leaf or a seagrass blade) */
+#ifdef CONFIG_POCKET_TANK_320X240
+                const bool held = settled && tank.sh_mode == SH_PERCH && (tank.sh_akind == SH_ANCHOR_POST || leaf);
+#else
                 const bool held = tank.sh_mode == SH_PERCH && (tank.sh_akind == SH_ANCHOR_POST || leaf);
+#endif
                 const bool post = held && (tank.sh_akind == SH_ANCHOR_POST || tank_veg_kind(&tank, tank.sh_bed) == VEG_KIND_SWORD);   /* (a piece:
                                                                          a post or a sword leaf. A seagrass blade beside the sword plant goes
                                                                          under a swaying leaf of it now and then, a sample at a time - the
