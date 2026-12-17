@@ -3054,22 +3054,31 @@ static int selftest_saves(void) {
     char *names[64]; int nf = 0; struct dirent *de;
     while ((de = readdir(d)) && nf < 64) { size_t l = strlen(de->d_name); if (l > 4 && !strcmp(de->d_name + l - 4, ".sav")) names[nf++] = strdup(de->d_name); }
     closedir(d);
+#ifdef CONFIG_POCKET_TANK_320X240
+    /* (this fork) and the CYD's own, the *-cyd.sav in the folder beside upstream's, testdata/saves_320x240, which only this world
+       reads: a *-cyd.sav is a save the CYD wrote before v0.3.3, in its old layout - its own 300 algae cells at 460..760, so
+       everything after them 344 bytes early - and only the CYD reads it (progression.c's load_save moves the tail back past
+       the 644 cells; the cases below expect the moved bytes). 2026-10-08-1328-cyd.sav was written by the fork's CYD build at
+       7f83b10: upstream's v0.2.0 fixture, its grid cut to the CYD's 300 cells, loaded, run for a minute and saved. Sorted
+       among upstream's by name, as when it stood with them */
+    {   char cd[300]; snprintf(cd, sizeof cd, "%s_320x240", dir);
+        DIR *c = opendir(cd); if (!c) { printf("FAIL: no %s (this world's own fixtures)\n", cd); return 1; }
+        while ((de = readdir(c)) && nf < 64) { size_t l = strlen(de->d_name); if (l > 8 && !strcmp(de->d_name + l - 8, "-cyd.sav")) names[nf++] = strdup(de->d_name); }
+        closedir(c); }
+#endif
     qsort(names, nf, sizeof *names, name_cmp);
     if (nf == 0) { printf("FAIL: %s holds no .sav fixtures\n", dir); return 1; }
     int loads = 0;
     static uint8_t file[4096], cur[4096], e[4096], cut[4096];
     for (int k = 0; k < nf; k++) {
         char path[600]; snprintf(path, sizeof path, "%s/%s", dir, names[k]);
+#ifdef CONFIG_POCKET_TANK_320X240
+        const bool cyd_layout = strstr(names[k], "-cyd.sav") != NULL;   /* (this fork) the CYD's own, from its folder (above) */
+        if (cyd_layout) snprintf(path, sizeof path, "%s_320x240/%s", dir, names[k]);
+#endif
         FILE *f = fopen(path, "rb"); if (!f) { printf("FAIL: %s\n", path); return 1; }
         size_t len = fread(file, 1, sizeof file, f); fclose(f);
         if (len < 448 || sv_u32(file, 0) != 0x50544b32u) { printf("FAIL: %s is not a PTK2 save (%zu bytes)\n", names[k], len); return 1; }
-        /* (this fork) a *-cyd.sav is a save the CYD wrote before v0.3.3, in its
-           old layout (300 algae cells, the tail 344 bytes early): only the CYD
-           reads it (progression.c's load_save moves the tail) */
-        bool cyd_layout = strstr(names[k], "-cyd.sav") != NULL;
-#ifndef CONFIG_POCKET_TANK_320X240
-        if (cyd_layout) { printf("selftest-saves: %s: the CYD's old layout - the CYD's own (make 320X240=1)\n", names[k]); continue; }
-#endif
         /* today's layout: a 1432-byte save is the pre-bubble one - bubble_x (4 zero bytes) goes back in at 1404 */
         memset(cur, 0, sizeof cur); size_t curlen = len;
         if (len == 1432) { memcpy(cur, file, 1404); memcpy(cur + 1408, file + 1404, 28); curlen = 1436; }
@@ -4129,7 +4138,11 @@ static int selftest_tend(void) {
                 if (h >= tank_veg_cap(cb, i) - 1e-3f) continue;
                 if (h < clo) clo = h; if (h > chi) chi = h;
             }
-            printf("selftest-tend: bed %d cut flat at 0.20, 8 h asleep: fronds %.2f..%.2f\n", cb, clo, chi);
+#ifdef CONFIG_POCKET_TANK_320X240
+            printf("selftest-tend: bed %d cut flat at 0.20, 8 h asleep: fronds %.2f..%.2f\n", cb, clo, chi);   /* (this fork: bed 2 here) */
+#else
+            printf("selftest-tend: bed 1 cut flat at 0.20, 8 h asleep: fronds %.2f..%.2f\n", clo, chi);
+#endif
             if (chi - clo < 0.03f) { printf("FAIL: a flat cut regrew flat\n"); return 1; }
             if (chi - clo > 0.25f) { printf("FAIL: a flat cut regrew spiky\n"); return 1; }
         }
@@ -18185,23 +18198,19 @@ static bool gl_one_step(uint16_t a, uint16_t b) {
     int dr = abs((a >> 11) - (b >> 11)), dg = abs(((a >> 5) & 63) - ((b >> 5) & 63)), db = abs((a & 31) - (b & 31));
     return dr <= 1 && dg <= 1 && db <= 1;
 }
-#endif
-/* the A/B's count: every pixel that differs - on the 320 x 240 world (this fork) none past a shade, and at most
-   GL_CYD_NEAR of those, else every pixel counts */
+/* the A/B's count on this world: no pixel past a shade, and at most GL_CYD_NEAR of those, else every pixel counts
+   (upstream's worlds count every pixel that differs, in upstream's own loops at each A/B) */
 static int gl_ab_diff(const uint16_t *fa, const uint16_t *fb, int *fx, int *fy) {
     int diff = 0, near = 0; *fx = *fy = -1;
     for (int i = 0; i < TANK_W * TANK_H; i++) if (fa[i] != fb[i]) {
         if (!diff && !near) { *fx = i % TANK_W; *fy = i / TANK_W; }
-#ifdef CONFIG_POCKET_TANK_320X240
         if (gl_one_step(fa[i], fb[i])) { near++; continue; }
-#endif
         diff++;
     }
-#ifdef CONFIG_POCKET_TANK_320X240
     if (near > GL_CYD_NEAR) diff += near;
-#endif
     return diff;
 }
+#endif
 /* THE THROUGH MASK (0.4.2, Strato on the square 11-07: Nio swimming in the left bed flickered against the fronds while the grass loop
    baked). A fish held THROUGH, then BEHIND, inside a back bed, drifting across it; the frames as the boards draw them (each primed with
    the prefetch's band, stepping); a cold first bake, a lap of the whole loop, a background switch and its rebake, a lap again - every
@@ -18324,7 +18333,12 @@ static int selftest_grassloop(void) {
             render_grass_loop_bypass(false); render_tank(&tank, fb, TANK_W);
             render_grass_loop_bypass(true); render_force_veg_clock(k * 3.5f / n); render_tank(&tank, fa, TANK_W); render_tank(&tank, fa, TANK_W);
             render_force_veg_clock(-1); render_grass_loop_bypass(false);
+#ifdef CONFIG_POCKET_TANK_320X240
             int fx, fy, diff = gl_ab_diff(fa, fb, &fx, &fy);   /* (this fork: the 320 x 240's shades, gl_ab_diff) */
+#else
+            int diff = 0, fx = -1, fy = -1;
+            for (int i = 0; i < TANK_W * TANK_H; i++) if (fa[i] != fb[i]) { if (!diff) { fx = i % TANK_W; fy = i / TANK_W; } diff++; }
+#endif
             if (diff) {
                 if (getenv("PT_GRASSLOOP_SHOT")) { char pth[300]; snprintf(pth, sizeof pth, "%s_live.ppm", getenv("PT_GRASSLOOP_SHOT")); write_ppm(pth, fa); snprintf(pth, sizeof pth, "%s_loop.ppm", getenv("PT_GRASSLOOP_SHOT")); write_ppm(pth, fb); }
                 GLFAIL("%s, moment %d of %d: the frame from the loop differs from the old way in %d px (first %d,%d)", night ? "night" : "day", k, n, diff, fx, fy);
@@ -18369,7 +18383,11 @@ static int selftest_grassloop(void) {
         }
         render_grass_loop_bypass(true); render_force_veg_clock(slast * 3.5f / sn); render_tank(&tank, fa, TANK_W); render_tank(&tank, fa, TANK_W);
         render_force_veg_clock(-1); render_grass_loop_bypass(false);
+#ifdef CONFIG_POCKET_TANK_320X240
         int sfx, sfy, diff = gl_ab_diff(fa, fb, &sfx, &sfy);   /* (this fork: the 320 x 240's shades, gl_ab_diff) */
+#else
+        int diff = 0; for (int i = 0; i < TANK_W * TANK_H; i++) diff += fa[i] != fb[i];
+#endif
         if (diff) GLFAIL("stepping, moment %d of %d: the frame from the loop differs from the old way in %d px", slast, sn, diff);
         schecked++;
     }
@@ -18499,7 +18517,11 @@ static int selftest_grassloop(void) {
             render_grass_loop_bypass(false); render_tank(&tank, fb, TANK_W);
             render_grass_loop_bypass(true); render_force_veg_clock(k * 3.5f / n3); render_tank(&tank, fa, TANK_W); render_tank(&tank, fa, TANK_W);
             render_force_veg_clock(-1); render_grass_loop_bypass(false);
+#ifdef CONFIG_POCKET_TANK_320X240
             int tfx, tfy, diff = gl_ab_diff(fa, fb, &tfx, &tfy);   /* (this fork: the 320 x 240's shades, gl_ab_diff, as the loop's A/B above) */
+#else
+            int diff = 0; for (int i = 0; i < TANK_W * TANK_H; i++) diff += fa[i] != fb[i];
+#endif
             if (diff) GLFAIL("three bands, moment %d of %d: %d px differ from the old way", k, n3, diff);
             render_tank(&tank, fb, TANK_W);
         }
@@ -18518,7 +18540,11 @@ static int selftest_grassloop(void) {
               const int m = render_grass_loop_moment();
               render_grass_loop_bypass(true); render_force_veg_clock(m * 3.5f / nf); render_tank(&tank, fa, TANK_W); render_tank(&tank, fa, TANK_W);
               render_force_veg_clock(-1); render_grass_loop_bypass(false);
+#ifdef CONFIG_POCKET_TANK_320X240
               int ffx, ffy, diff = gl_ab_diff(fa, fb, &ffx, &ffy);   /* (this fork: the 320 x 240's shades, gl_ab_diff) */
+#else
+              int diff = 0; for (int i = 0; i < TANK_W * TANK_H; i++) diff += fa[i] != fb[i];
+#endif
               if (diff) GLFAIL("fewer moments, frame %d (moment %d of %d): %d px differ from the old way", k, m, nf, diff);
               render_tank(&tank, fb, TANK_W);
           }
@@ -18564,7 +18590,11 @@ static int selftest_grassloop(void) {
                 render_grass_loop_bypass(false); render_tank(&tank, fb, TANK_W);
                 render_grass_loop_bypass(true); render_force_veg_clock(k * 3.5f / n); render_tank(&tank, fa, TANK_W); render_tank(&tank, fa, TANK_W);
                 render_force_veg_clock(-1); render_grass_loop_bypass(false);
+#ifdef CONFIG_POCKET_TANK_320X240
                 int cfx, cfy, diff = gl_ab_diff(fa, fb, &cfx, &cfy);   /* (this fork: the 320 x 240's shades, gl_ab_diff) */
+#else
+                int diff = 0; for (int i = 0; i < TANK_W * TANK_H; i++) diff += fa[i] != fb[i];
+#endif
                 if (diff) GLFAIL("the ceiling (pass %d), moment %d of %d: %d px differ from the old way", pass, k, n, diff);
                 render_tank(&tank, fb, TANK_W);
             }
@@ -22057,7 +22087,11 @@ static int selftest_shop(void) {
         int pip_px = 0;
         for (int y = (TANK_H - SHRIMP_CARD_H) / 2 + UI(122); y <= (TANK_H - SHRIMP_CARD_H) / 2 + UI(142); y++)   /* the card's pip row */
             for (int x = (TANK_W - SHRIMP_CARD_W) / 2; x < (TANK_W + SHRIMP_CARD_W) / 2; x++) { uint16_t v = fb[y * TANK_W + x]; pip_px += (v >> 11) > 26 && ((v >> 5) & 63) > 40 && (v & 31) < 16; }
+#ifdef CONFIG_POCKET_TANK_320X240
         if (pip_px < 7 * 60 * UI_F * UI_F || pip_px > 7 * 200 * UI_F * UI_F) { printf("FAIL: the card's pips (%d pellet pixels for 7)\n", pip_px); return 1; }   /* (this fork: the CYD's card is scaled, UI()) */
+#else
+        if (pip_px < 7 * 60 || pip_px > 7 * 200) { printf("FAIL: the card's pips (%d pellet pixels for 7)\n", pip_px); return 1; }
+#endif
         /* drawn: cherry pixels at every shrimp (the decor off for it - an IN FRONT
            castle hides the school behind it, as it does the fish) */
         uint32_t unl = tank.sd_unlocks;
@@ -23533,7 +23567,11 @@ static int gfx_ab(uint16_t *fb, uint16_t *fa) {   /* a frame from the loop again
     const int n = render_grass_loop_n(), m = render_grass_loop_moment();
     render_grass_loop_bypass(true); render_force_veg_clock(n ? m * 3.5f / n : 0); render_tank(&tank, fa, TANK_W); render_tank(&tank, fa, TANK_W);
     render_force_veg_clock(-1); render_grass_loop_bypass(false);
+#ifdef CONFIG_POCKET_TANK_320X240
     int dfx, dfy, diff = gl_ab_diff(fa, fb, &dfx, &dfy);   /* (this fork: the 320 x 240's shades, gl_ab_diff) */
+#else
+    int diff = 0; for (int i = 0; i < TANK_W * TANK_H; i++) diff += fa[i] != fb[i];
+#endif
     render_tank(&tank, fb, TANK_W);
     return diff;
 }

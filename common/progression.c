@@ -2805,7 +2805,7 @@ static bool load_save(tank_t *t, int64_t *saved_unix) {
      * goes back past the full grid; the cells past the CYD's 300 read as clean
      * glass. Without this, trims, frond heights, names, looks, decor and the
      * shrimp would load into the wrong fields without a word. It can go once
-     * the CYD has saved in this layout (the -cyd fixture in sim/testdata/saves).
+     * the CYD has saved in this layout (the -cyd fixture in sim/testdata/saves_320x240).
      * It comes after upstream's checks: such a save is far shorter than
      * SAVE_FIELDS_END, before the move or after it, so newer_keep never takes
      * it, and what follows - the pre-bubble test and relayout - reads the
