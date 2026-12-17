@@ -88,6 +88,7 @@ extern const icon_t icon_tool_sponge;
 extern const icon_t *const icons_all[ICONS_N];   /* every icon, for the sim's check (the firmware's linker drops it) */
 
 /* ---- this fork: the ms_* badges' 24 px copies, appended by tools/gen_icons_small.py ---- */
+#ifdef CONFIG_POCKET_TANK_320X240   /* a 320 x 240 build's alone, the only one that draws them */
 extern const icon_t icon_card_give_half;
 extern const icon_t icon_card_more_half;
 extern const icon_t icon_card_rename_half;
@@ -121,6 +122,7 @@ extern const icon_t icon_shop_crab_half;
 extern const icon_t icon_shop_tab_bg_half;
 extern const icon_t icon_shop_tab_decor_half;
 extern const icon_t icon_shop_tab_earn_half;
+#endif
 /* ---- end of the 24 px copies ---- */
 
 #endif

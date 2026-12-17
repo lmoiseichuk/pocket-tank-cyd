@@ -5116,6 +5116,7 @@ const icon_t *const icons_all[ICONS_N] = {
 };
 
 /* ---- this fork: the ms_* badges' 24 px copies, appended by tools/gen_icons_small.py ---- */
+#ifdef CONFIG_POCKET_TANK_320X240   /* a 320 x 240 build's alone, the only one that draws them */
 static const uint16_t icon_card_give_half_pal[36] = {
     0x0000, 0x22af, 0x22af, 0x22af, 0x567b, 0x567b, 0x6d16, 0x7baa, 0xbbec, 0xbbec, 0xbbec, 0xbf7e,
     0xcc4d, 0xd4cf, 0xe530, 0xe5c9, 0xe5c9, 0xe5c9, 0xe670, 0xed91, 0xed91, 0xed91, 0xed91, 0xedea,
@@ -6393,4 +6394,5 @@ const icon_t icon_shop_crab_half = { 16, 16, 8, icon_shop_crab_half_pal, icon_sh
 const icon_t icon_shop_tab_bg_half = { 18, 18, 8, icon_shop_tab_bg_half_pal, icon_shop_tab_bg_half_pa, icon_shop_tab_bg_half_px };
 const icon_t icon_shop_tab_decor_half = { 18, 18, 4, icon_shop_tab_decor_half_pal, icon_shop_tab_decor_half_pa, icon_shop_tab_decor_half_px };
 const icon_t icon_shop_tab_earn_half = { 18, 18, 4, icon_shop_tab_earn_half_pal, icon_shop_tab_earn_half_pa, icon_shop_tab_earn_half_px };
+#endif
 /* ---- end of the 24 px copies ---- */

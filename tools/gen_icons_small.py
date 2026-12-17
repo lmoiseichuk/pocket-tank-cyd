@@ -10,8 +10,7 @@ draws, appended to upstream's generated common/icons.c and common/icons.h.
 A 320 x 240 board (the CYD, the Touch-LCD-2) cannot fit the milestones
 page's rows of 32 px badges, and pixel art drawn at 32 px has no clean half
 size: box-filtered to 24 px, the art survives the step down. render.c's
-badge_art() pairs each ms_* badge with its copy, icon_ms_<name>_24; a tall
-tank never references the copies and the linker drops them.
+badge_art() pairs each ms_* badge with its copy, icon_ms_<name>_24.
 
 The foot's, the shop tabs' and the fish card's button sprites (v0.4: 32 to
 36 px, for squares of 44) get a copy at half their size, icon_<name>_half:
@@ -20,6 +19,14 @@ a 2:1 box filter, the one clean step down for pixel art, so they fit the
 sprites are icons4 art upstream (4-bit palettes, tools/gen_icons4.py); their
 halves are ordinary icon_t, since the filter's in-between shades do not fit
 fifteen colours.
+
+The copies and their declarations are compiled for a 320 x 240 build alone
+(CONFIG_POCKET_TANK_320X240, which tankcore and the simulator's 320 x 240
+world define), the only one that draws them: every other world compiles
+icons.c and icons.h as upstream generated them - the other pocket worlds'
+icons.c, and the copy of it that the big screens' --selftest-icon-pack and
+a paged pocket world's --selftest-icon-page include whole as their
+reference.
 
 Upstream's icons.c and icons.h stay as upstream generated them, and
 tools/gen_icons.py as upstream wrote it. Since v0.4.3 upstream's icons.c
@@ -53,6 +60,7 @@ ICONS_H = os.path.join(ROOT, "common", "icons.h")
 BEGIN = "/* ---- this fork: the ms_* badges' 24 px copies, appended by tools/gen_icons_small.py ---- */"
 END = "/* ---- end of the 24 px copies ---- */"
 # (the markers keep their first words: a block an earlier run appended is found by them)
+GUARD = "#ifdef CONFIG_POCKET_TANK_320X240   /* a 320 x 240 build's alone, the only one that draws them */"
 
 
 def without_block(text):
@@ -114,11 +122,11 @@ def main():
         icons_c = without_block(c_file.read())
     with open(ICONS_H) as h_file:
         icons_h = without_block(h_file.read())
-    icons_c = icons_c.rstrip("\n") + "\n\n" + BEGIN + "\n" + body + "\n" + END + "\n"
-    endif = icons_h.rfind("#endif")
+    icons_c = icons_c.rstrip("\n") + "\n\n" + BEGIN + "\n" + GUARD + "\n" + body + "\n#endif\n" + END + "\n"
+    endif = icons_h.rfind("#endif")   # (the header's own: the block an earlier run left, its #endif too, is out by now)
     if endif < 0:
         sys.exit("icons.h has no #endif to put the declarations before")
-    icons_h = (icons_h[:endif].rstrip("\n") + "\n\n" + BEGIN + "\n" + "\n".join(externs) + "\n"
+    icons_h = (icons_h[:endif].rstrip("\n") + "\n\n" + BEGIN + "\n" + GUARD + "\n" + "\n".join(externs) + "\n#endif\n"
                + END + "\n\n" + icons_h[endif:])
     with open(ICONS_C, "w") as c_file:
         c_file.write(icons_c)
