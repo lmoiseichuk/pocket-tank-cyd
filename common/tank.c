@@ -3408,7 +3408,19 @@ static void seahorse_depth(tank_t *t) {             /* SWIM DEPTH: drifting, its
     /* THE BED'S STACK (0.3.9.7): heading for a frond, it goes behind what stands before that frond's bed - once clear of every
        piece, so it never pops through one; settled on the frond, at once (it is coiled on it: whatever hides the frond hides it) */
     const int obed = t->sh_akind == SH_ANCHOR_BLADE && t->sh_mode != SH_HITCH ? t->sh_bed : -1;
+#ifdef CONFIG_POCKET_TANK_320X240
+    /* (this fork) settled on a post, out of a bed's stack at once, as it takes that piece's stack (below). The pieces keep the 1.8's
+       boxes, which on the 320 px floor cover it from x 26 to 293, the volcano's up to y 16: with the castle, the coral, the reef
+       cluster, the volcano and the tree at their own spots, the seahorse's box is clear of every one over 3.4% of this water (39%
+       on the 1.8), and OUT ROUND finds no way round with the volcano in. So a seahorse that left a blade for a post - 0.4.5's share
+       sends it there often - kept the bed's stack all the way, and render.c's sh_stack draws that stack before the piece's: it sat
+       under every piece IN FRONT of the bed, the one it holds among them, for minutes (--selftest-sh-seen B: off the glass 6.45% of
+       the time, a spell of 520 s). Now it shows as it settles, after a swim behind the pieces, in one frame (CYD.md, Still open) */
+    const bool on_post = t->sh_mode == SH_PERCH && t->sh_akind == SH_ANCHOR_POST;
+    if (t->sh_obed != obed && ((t->sh_mode == SH_PERCH && (obed >= 0 || on_post)) || box_clear_pieces(t, t->sh_x - 20, t->sh_x + 20, t->sh_y + 30))) t->sh_obed = (int8_t)obed;
+#else
     if (t->sh_obed != obed && ((t->sh_mode == SH_PERCH && obed >= 0) || box_clear_pieces(t, t->sh_x - 20, t->sh_x + 20, t->sh_y + 30))) t->sh_obed = (int8_t)obed;
+#endif
     /* THE PIECE'S STACK (0.4): heading for a post, it goes right before that piece - under what stands before it - the same way */
     const int opost = t->sh_akind == SH_ANCHOR_POST && t->sh_mode != SH_HITCH ? t->sh_aitem : -1;
     const bool orow = opost == 2 && fabsf(t->sh_ax - (tank_decor_x(t, 2) + 39)) < 1.0f;   /* (the rear tower: behind the castle's front row) */
