@@ -27,11 +27,16 @@ BUILD=build_cyd
 PORT="${1:-}"
 IDF=${IDF_PATH:-$HOME/.espressif/esp-idf/v5.4.1}
 . "$IDF/export.sh" > /dev/null 2>&1 || { echo "build_cyd: ESP-IDF export failed ($IDF)"; exit 1; }
-# The two bench switches on every idf.py line, 0 unless set, as upstream's
-# tools/flash*.sh pass them: they are CMake cache entries, so a build directory
-# once configured as a control would stay one (0.4.4's merge built a CYD on
-# 5.5 with PT_I2C_STOCK=1).
-I2C=(-D "PT_I2C_STOCK=${PT_I2C_STOCK:-0}" -D "PT_I2C_FAULT=${PT_I2C_FAULT:-0}")
+# Upstream's five switches on every idf.py line, at their defaults unless set,
+# as upstream's tools/flash*.sh pass them: the two bench switches (0.4.4) and
+# the three icon switches (0.4.5). They are CMake cache entries, so a build
+# directory once configured as a control, or with the paged icons, would stay
+# one (0.4.4's merge built a CYD on 5.5 with PT_I2C_STOCK=1). A 320 x 240 board
+# refuses PT_POCKET_ICONS_PAGED (tankcore's CMakeLists.txt says why), so a
+# directory that kept it would stop at that refusal; this line turns it off.
+SWITCHES=(-D "PT_I2C_STOCK=${PT_I2C_STOCK:-0}" -D "PT_I2C_FAULT=${PT_I2C_FAULT:-0}"
+          -D "PT_POCKET_ICONS_PAGED=${PT_POCKET_ICONS_PAGED:-0}" -D "PT_BOARD_POCKET_PAGES=${PT_BOARD_POCKET_PAGES:-0}"
+          -D "PT_ICONS_PACKED=${PT_ICONS_PACKED:-1}")
 # A build directory stays the ESP-IDF's that made it: reconfigured by another
 # IDF, its cache keeps the first one's toolchain file, and its sdkconfig that
 # IDF's value of every option both know (a 5.5 build_cyd reconfigured by 5.4.1
@@ -81,7 +86,7 @@ fi
 # ../.git/index changes. In a git worktree .git is a file pointing elsewhere,
 # so neither path exists and the id stayed the previous build's: the CYD
 # reported 7aeb5aa while running 866b736. A reconfigure costs seconds.
-idf.py -B "$BUILD" -D SDKCONFIG="$BUILD/sdkconfig" -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.cyd" "${I2C[@]}" reconfigure build \
+idf.py -B "$BUILD" -D SDKCONFIG="$BUILD/sdkconfig" -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.cyd" "${SWITCHES[@]}" reconfigure build \
   2>&1 | grep -E "(^| )error: |^FAILED|ninja: build stopped|CMake Error|pocket-tank: |display_port_spi[.]c:[0-9]+:[0-9]+: warning: |binary size|build complete|Project build complete"
 [ "${PIPESTATUS[0]}" -eq 0 ] || { echo "build_cyd: BUILD FAILED (ESP-IDF in $IDF_PATH) - nothing flashed"; exit 1; }
 [ -n "$PORT" ] || exit 0
@@ -89,4 +94,4 @@ case "$PORT" in /dev/serial/by-id/*) ;; *) echo "build_cyd: give the by-id path,
 if [[ " $* " == *" --model "* ]]; then
   python -m esptool --chip esp32s3 -p "$PORT" -b 921600 write_flash 0x290000 ../model/out/model_q4.bin 2>&1 | grep -E "Wrote|verified|rror"
 fi
-idf.py -B "$BUILD" -D SDKCONFIG="$BUILD/sdkconfig" "${I2C[@]}" -p "$PORT" -b 921600 flash 2>&1 | grep -E "verified|Hard resetting|rror" | tail -3
+idf.py -B "$BUILD" -D SDKCONFIG="$BUILD/sdkconfig" "${SWITCHES[@]}" -p "$PORT" -b 921600 flash 2>&1 | grep -E "verified|Hard resetting|rror" | tail -3
