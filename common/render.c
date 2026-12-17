@@ -15915,13 +15915,18 @@ void render_milestones(const tank_t *t, uint16_t *fb, int stride) {
         int top = MSP_ROW_Y0 + i * MSP_ROW_H;
         MS_ANIM(i);                                  /* the portrait */
         draw_text(&c, MSP_NAME_X, top + UI(2), UI_TEXT(2), 0xffffff, f->name);
-        static const int GX[4] = { UI(4), UI(19), UI(37), UI(59) };   /* each glyph's own pitch: a 4 px gap as they grow (this fork: from the name's x) */
+#ifdef CONFIG_POCKET_TANK_320X240
+        static const int GX[4] = { MSP_NAME_X + UI(4), MSP_NAME_X + UI(19), MSP_NAME_X + UI(37), MSP_NAME_X + UI(59) };   /* (this fork) the
+                                                                       glyphs' pitch scaled, from the name's x */
+#else
+        static const int GX[4] = { 96, 111, 129, 151 };   /* each glyph's own pitch: a 4 px gap as they grow */
+#endif
         /* (0.4.1, abumaia on Discord: a fish with dark markings lit its stages almost as dark as the ones still to come - a
            stage it has reached wears a white outline then: not color alone) */
         const uint32_t ac = f->accent;
         const bool dark = ((ac >> 16 & 255) * 2 + (ac >> 8 & 255) * 5 + (ac & 255)) / 8 < 80;
         for (int s = 0; s < 4; s++) {        /* growth strip: fry -> elder, lit up to the stage reached */
-            const float gr = (2.2f + s * 0.9f) * UI_F; const int gx = MSP_NAME_X + GX[s], gy = top + MSP_ROW_STRIP;
+            const float gr = (2.2f + s * 0.9f) * UI_F; const int gx = GX[s], gy = top + MSP_ROW_STRIP;
             if (dark && s <= (int)f->stage) {
                 fish_glyph(&c, gx - 1, gy, gr, 0xffffff); fish_glyph(&c, gx + 1, gy, gr, 0xffffff);
                 fish_glyph(&c, gx, gy - 1, gr, 0xffffff); fish_glyph(&c, gx, gy + 1, gr, 0xffffff);
@@ -17632,7 +17637,12 @@ void render_shop(const tank_t *t, uint16_t *fb, int stride) {
     rect_edge(&c, X, Y, W, H, MSP_TEAL); rect_edge(&c, X + 1, Y + 1, W - 2, H - 2, 0x1c2f36);
     const int nst = progression_stages(g_shp_modal), st = progression_stage(t, g_shp_modal);
     const icon_t *art = shop_icon_at(t, g_shp_modal, g_shp_up && shp_upgradable(t, g_shp_modal) ? st + 1 : 0);   /* (the upgrade's pop-up: the stage being bought) */
-    const int ax = X + (W - art->w * UI_TEXT(2)) / 2, ay = Y + UI(14);   /* (this fork) the art at the page's text scale: 1x on the CYD */
+#ifdef CONFIG_POCKET_TANK_320X240
+    const int ax = X + (W - art->w * UI_TEXT(2)) / 2, ay = Y + UI(14);   /* (this fork) the art at the page's text scale, 1x here,
+                                                                       centred by its own width */
+#else
+    const int ax = X + (W - 64) / 2, ay = Y + 14;                        /* (the 32 px art at 2x; a shelved piece over it) */
+#endif
     blit_icon_scaled(&c, ax, ay, art, UI_TEXT(2), true);
     if (nst > 1) {                                            /* A PIECE IN STAGES: its squares after its name, the two centred together */
         const int sqw = nst * (UI(9) + UI(4)) - UI(4), tw = text_w(it->name, UI_TEXT(3)), x0 = X + (W - tw - UI(12) - sqw) / 2;   /* (this fork: the squares' own pitch, shp_stage_squares') */
@@ -17899,17 +17909,18 @@ static const char *const SET_SCREEN[2] = { "NORMAL", "TURNED" };   /* the defaul
 #endif
 /* this fork, the 320x240 boards: the tile where the others have ROTATION is
    chosen at run time (render.h, SET_TAP_FLIP), and the SLEEP row under the
-   tiles (SET_TAP_SLEEP) */
+   tiles (SET_TAP_SLEEP); their platforms say what each is (no other board
+   calls these) */
 #ifdef CONFIG_POCKET_TANK_320X240
 static const char *const SET_FLIP[2] = { "UPRIGHT", "FLIPPED" };
 static const char *const SET_SLEEP[3] = { "NEVER", "SCREEN", "LIGHT" };   /* SET_SLEEP_*'s order */
-#endif
 static bool g_set_flipped;                                       /* the SCREEN tile's state, from the platform */
 static bool g_set_imu;                                           /* an IMU answered */
 static int g_set_sleep = -1;                                     /* the SLEEP row's choice, SET_SLEEP_*; -1: no row (deepsleep) */
 void render_settings_set_flip(bool flipped) { g_set_flipped = flipped; }
 void render_settings_set_imu(bool imu) { g_set_imu = imu; }
 void render_settings_set_sleep(int choice) { g_set_sleep = choice; }
+#endif
 
 static void link_glyph(ctx_t *c, int x, int y, uint32_t rgb);   /* the link mode section, at the end */
 static void set_row(ctx_t *c, int row_y, const char *label, const char *const names[], int n, int chosen) {
