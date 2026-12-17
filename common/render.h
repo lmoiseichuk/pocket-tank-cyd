@@ -859,12 +859,13 @@ enum { SET_TAP_NONE = 0, SET_TAP_CLOSE = 1, SET_TAP_BRIGHT = 2, SET_TAP_VOLUME =
    took FLIP's 10, 0.3.9.3's TANKS its 11, 0.4's LINK and VOLUME_LIVE FLIP's and SLEEP's 12 and
    13). So they stand well clear of every answer render_settings_tap and _touch can carry -
    upstream's taps (0..16 above, the big screens' SET_TAP_TO_* 20..24, the Tab5's SWITCH OFF
-   30..32), render.c's LIGHTS OUT hits (100, 101), render_big.c's WST_HIT_TO_* (110 up) and
-   SET_HIT_SWO_* (120 up), and the GRAPHICS page's GFXP_HIT (200 up) - and the asserts keep them
-   past upstream's taps: a tap upstream adds joins this one, and the big screens' and SWITCH
-   OFF's are checked at the end of the file, after their enums. Plain numbers,
-   not a second enum: GCC's -Wenum-compare (in -Wall, an error where ESP-IDF builds with
-   -Werror=all) warns on the constants of two enums compared, as the asserts compare them */
+   30..32 and START OVER 33), render.c's LIGHTS OUT hits (100, 101), render_big.c's
+   WST_HIT_TO_* (110 up) and SET_HIT_SWO_* (120 up), and the GRAPHICS page's GFXP_HIT (200 up) -
+   and the asserts keep them past upstream's taps: a tap upstream adds joins this one, and the
+   big screens', SWITCH OFF's and START OVER's are checked at the end of the file, after their
+   enums. Plain numbers, not a second enum: GCC's -Wenum-compare (in -Wall, an error where
+   ESP-IDF builds with -Werror=all) warns on the constants of two enums compared, as the
+   asserts compare them */
 #define SET_TAP_FLIP  40           /* a 320x240 board with no IMU turning the picture: SCREEN UPRIGHT / FLIPPED (below) */
 #define SET_TAP_SLEEP 41           /* a 320x240 board not built for deepsleep: SLEEP NEVER / SCREEN / LIGHT (below) */
 _Static_assert(SET_TAP_FLIP > SET_TAP_UPDATES && SET_TAP_FLIP > SET_TAP_SCREEN && SET_TAP_FLIP > SET_TAP_ROTATE &&
@@ -1795,9 +1796,11 @@ _Static_assert(SET_TAP_FLIP > SET_TAP_TO_TANK && SET_TAP_FLIP > SET_TAP_TO_KEEPE
                SET_TAP_FLIP > SET_TAP_TO_VISITORS && SET_TAP_FLIP > SET_TAP_TO_TANKS,
                "the fork's settings taps must not reuse the big screens' numbers");
 #endif
-/* (this fork) and past SWITCH OFF's (0.4.4, the Tab5's page: their enum, by SEAHORSE_CARD_*, is in every world) */
-_Static_assert(SET_TAP_FLIP > SET_TAP_SWO_PAGE && SET_TAP_FLIP > SET_TAP_SWITCH_OFF && SET_TAP_FLIP > SET_TAP_DARK_GLASS,
-               "the fork's settings taps must not reuse SWITCH OFF's numbers");
+/* (this fork) and past SWITCH OFF's (0.4.4, the Tab5's page) and START OVER's (0.4.5, the Tab5's settings title held):
+   their enums, by SEAHORSE_CARD_*, are in every world */
+_Static_assert(SET_TAP_FLIP > SET_TAP_SWO_PAGE && SET_TAP_FLIP > SET_TAP_SWITCH_OFF && SET_TAP_FLIP > SET_TAP_DARK_GLASS &&
+               SET_TAP_FLIP > SET_TAP_START_OVER,
+               "the fork's settings taps must not reuse SWITCH OFF's or START OVER's numbers");
 
 /* ---- this fork: a 320 x 240 board, the CYD or the Touch-LCD-2 (CONFIG_POCKET_TANK_320X240). The modals, the
  * notices, the prompts and the setup flow are the design scaled (ui.h), on a
