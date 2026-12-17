@@ -2802,9 +2802,10 @@ void tank_floor_stand(tank_t *t, uint32_t bit) {
 #ifdef CONFIG_POCKET_TANK_320X240
 /* (this fork) THE GLASS'S TOP: the highest coil a hold may have on a 240 px glass - its tap circle (SH_TAP_RADIUS round the point
    SH_BODY_UP over the coil) under the feed zone, y 70, and so its sprite (33 rows over the coil, render.c seahorse_box) whole on
-   the glass. The pieces keep the 1.8's pixels, so the volcano's far rim, fy - 196, stands at y 28 BEHIND and 36 IN FRONT here,
-   and 0.4.5's share takes it: there the seahorse's crown ran off the glass's top, and a feeding tap near it opened its card -
-   touch_port_ft3168.c asks the critters before tank_touch_tap feeds. It is not offered here (sh_post_seen) */
+   the glass. The pieces and the sword plant keep the 1.8's pixels, so two of the holds 0.4.5's share takes stand higher here: the
+   volcano's far rim, fy - 196, at y 28 BEHIND and 36 IN FRONT, and a grown sword plant's leaves, gripped at y -4 to 12 full-grown
+   (74 at growth 0.6, 26 at 0.8). There the seahorse's crown ran off the glass's top, and a feeding tap near it opened its card:
+   touch_port_ft3168.c asks the critters before tank_touch_tap feeds. Neither is offered here (sh_post_seen, sh_leaf_seen) */
 #define SH_HOLD_TOP     (FEED_ZONE_Y + SH_BODY_UP + SH_TAP_RADIUS)
 #endif
 #define SH_SAND_Y       (TANK_BOT - 21.0f)   /* the coil's centre resting on the floor */
@@ -3073,6 +3074,14 @@ static bool sh_post_seen(const tank_t *t, int item, float x, float y) {   /* on 
    hidden - it went there after the leaf, and sat out its stay. No piece IN FRONT, nothing to ask */
 static bool sh_leaf_seen(const tank_t *t, int b, int i) {
     if (g_sh_seen_old || g_sh_share_old_fwd()) return true;
+#ifdef CONFIG_POCKET_TANK_320X240
+    if (tank_veg_kind(t, b) == VEG_KIND_SWORD) {                         /* (this fork, THE GLASS'S TOP: a grown sword plant's leaf - not
+                                                                             offered, and let go as the plant grows it past; the seagrass
+                                                                             blades stay as upstream has them, CYD.md's Still open) */
+        float gx, gy; sh_grip(t, b, i, &gx, &gy);
+        if (gy < SH_HOLD_TOP) return false;
+    }
+#endif
     const int bz = tank_bed_z(t, b); int over[6], no = 0;
     for (int k = 0; k < 6; k++) {
         const int it = SH_OVER_P[k];

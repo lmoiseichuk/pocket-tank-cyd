@@ -311,6 +311,44 @@ static int selftest_sh_seen(int hours) {
         if (pops) SSF("E: %d pops on its way out", pops);
         printf("sh-seen E: on leaf %d %ld px; a volcano over it: let go after %.1f s, %ld px 40 s on, %d pops\n", bf, d0, left_at * 0.04, sh_seen_glass(A, B), pops);
     }
+#ifdef CONFIG_POCKET_TANK_320X240
+    {   /* F (this fork): THE GLASS'S TOP with the sword plant full-grown - B's mixes, its leaves at their ceilings (gripped at y -4 to
+           12 on this glass, where B's growth 0.6 grips them at 74) and the seagrass at 0.6, hours each, no pictures: never perched on
+           a post or a sword leaf with its tap circle over the feed zone (sh_seen_high; tank.c SH_HOLD_TOP). The share takes the
+           leaves as a piece of their own */
+        long frames = 0, high_f = 0; int holds = 0, high_h = 0, leaf_h = 0;
+        {   int leaves = 0, over = 0;                                    /* (staging: every full-grown leaf, held, is over the feed zone) */
+            sh_seen_tank(777, 0, 0.6f, true);
+            for (int b = 0; b < tank_veg_beds(&tank); b++) {
+                if (tank_veg_kind(&tank, b) != VEG_KIND_SWORD) continue;
+                for (int i = 0; i < VEG_FRONDS_MAX; i++) tank.veg_h[b][i] = tank_veg_cap(b, i);
+                tank_veg_sync(&tank);
+                for (int i = 0; i < VEG_FRONDS_MAX; i++) { static tank_t keep; keep = tank; if (tank_seahorse_hold(&tank, b, i)) { leaves++; over += sh_seen_high(); } tank = keep; }
+            }
+            if (!leaves || over < leaves) SSF("F: staging: %d of %d full-grown sword leaves over the feed zone", over, leaves);
+        }
+        for (int m = 0; m < 32; m++) {
+            sh_seen_tank(777 + m, m, 0.6f, true);
+            for (long n = 0; n < (long)hours * 3600 * 25; n++) {
+                if (n % 1500 == 0) for (int b = 0; b < tank_veg_beds(&tank); b++) {
+                    if (tank_veg_kind(&tank, b) != VEG_KIND_SWORD) { tank_veg_set(&tank, b, 0.6f); continue; }
+                    for (int i = 0; i < VEG_FRONDS_MAX; i++) tank.veg_h[b][i] = tank_veg_cap(b, i);
+                    tank_veg_sync(&tank);
+                }
+                const bool before = tank.sh_mode == SH_PERCH;
+                tank_tick(&tank, 0.04f, advisor_rules); tank.light_override = true; tank.light_on = true; tank.night = false;
+                frames++;
+                const bool settles = !before && tank.sh_mode == SH_PERCH && (tank.sh_akind == SH_ANCHOR_POST || tank.sh_akind == SH_ANCHOR_BLADE);
+                if (settles) { holds++; leaf_h += tank.sh_akind == SH_ANCHOR_BLADE && tank_veg_kind(&tank, tank.sh_bed) == VEG_KIND_SWORD; }
+                if (!sh_seen_high()) continue;
+                high_f++;
+                if (settles && high_h++ < 3) printf("sh-seen F: mix %d: on %s at %.0f,%.0f, its tap circle over the feed zone\n", m, tank_seahorse_holding(&tank), tank.sh_ax, tank.sh_ay);
+            }
+        }
+        if (high_f) SSF("F: the sword plant full-grown: %d of %d holds over the feed zone, %.2f%% of the time", high_h, holds, 100.0 * high_f / frames);
+        printf("sh-seen F: the sword plant full-grown, 32 mixes x %d h: %d holds (%d on a sword leaf), %d with the tap circle over the feed zone (%ld frames)\n", hours, holds, leaf_h, high_h, high_f);
+    }
+#endif
     tank_debug_sh_seen_old(false);
     printf("selftest-sh-seen: %s\n", nfail ? "FAIL" : "PASS");
     return nfail ? 1 : 0;
