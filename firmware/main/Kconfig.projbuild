@@ -222,17 +222,20 @@ menu "pocket-tank"
     config POCKET_TANK_IMU_AUTO_FLIP
         bool "The IMU turns the picture over when the board is turned over"
         default y
-        depends on (POCKET_TANK_IMU_QMI8658 || POCKET_TANK_IMU_MPU6050) && !POCKET_TANK_IMU_FACE_DOWN_SLEEP
+        depends on POCKET_TANK_320X240 && (POCKET_TANK_IMU_QMI8658 || POCKET_TANK_IMU_MPU6050) && !POCKET_TANK_IMU_FACE_DOWN_SLEEP
         help
             Off: the IMU only senses handling (the tank light, the codec's
             warm-up), and the settings page's SCREEN row alone says which
             way up the picture is. The face-down gesture's builds always
             let the IMU turn the picture.
+            Offered on the 320x240 boards alone: firmware/main/main.c reads
+            it in their blocks only, and upstream's boards turn the picture
+            by the IMU as upstream's own code does.
     config POCKET_TANK_IMU_FACE_DOWN_SLEEP
         bool "Face down sleeps the tank, face up wakes it"
         default y if POCKET_TANK_CYD_320X240
         default n
-        depends on POCKET_TANK_IMU_QMI8658 || POCKET_TANK_IMU_MPU6050
+        depends on POCKET_TANK_320X240 && (POCKET_TANK_IMU_QMI8658 || POCKET_TANK_IMU_MPU6050)
         help
             Screen down and still for 2 s is a short press of the sleep key;
             turned face up, the tank wakes in place (in the deepsleep mode,
@@ -241,6 +244,8 @@ menu "pocket-tank"
             row, whose NEVER ignores it as it does every other way into sleep.
             Once an IMU answers, the compact settings page's SCREEN row is
             ROTATION (the IMU turns the picture itself).
+            Offered on the 320x240 boards alone: firmware/main/main.c keeps
+            the face-up wake in their blocks only.
     choice POCKET_TANK_SLEEP_MODE
         prompt "Sleep mode: what the sleep key, face down and the director's sleeps do"
         default POCKET_TANK_SLEEP_DEEP
@@ -267,6 +272,12 @@ menu "pocket-tank"
             row.
         config POCKET_TANK_SLEEP_NONE
             bool "none: never goes dark; every way into sleep is ignored, with a log line"
+            depends on POCKET_TANK_320X240
+            help
+                Offered on the 320x240 boards alone, as screen and
+                lightsleep are: firmware/main/main.c says what asked for a
+                sleep in their blocks only, and upstream's boards sleep as
+                upstream's own code does.
         config POCKET_TANK_SLEEP_SCREEN
             bool "screen: dark, the CPU running"
             depends on POCKET_TANK_320X240

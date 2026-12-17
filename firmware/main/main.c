@@ -55,8 +55,10 @@
 #include "blackbox.h"
 #include "i2c_guard.h"
 #include "brightness.h"
+#if CONFIG_POCKET_TANK_320X240              /* (this fork) the 320x240 boards' own rows, SCREEN and SLEEP */
 #include "orientation.h"
 #include "sleep_setting.h"                 /* (this fork) the 320x240 boards' SLEEP row: SLEEP_SETTING_ROW */
+#endif
 #include "batlog.h"
 #include "codec_port.h"
 #include "backgrounds.h"
@@ -118,9 +120,11 @@ static int s_dt_n60, s_dt_n100;        /* ... and how many took over 60 / 100 ms
 #define PWR_SENSE ((gpio_num_t)board_pwr_sense_pin())   /* the round board and the watch: a line that is high while the PWR key is down */
 static bool pwr_sensed(void) { return board_pwr_sense_pin() >= 0; }
 static bool pwr_sense_down(void) { return pwr_sensed() && gpio_get_level(PWR_SENSE); }
+#if CONFIG_POCKET_TANK_320X240              /* (this fork) a 320x240 board's: its ROTATION or SCREEN row, the face-down gesture, the dark's lines */
 static bool s_imu;                         /* an IMU answered: it turns the picture (and, on the CYD, the face-down gesture) */
 static bool s_sleep_by_face;               /* the next sleep was the face-down gesture: face up wakes it */
 static const char *s_sleep_why = "?";      /* what asked for the next sleep, for the none and dark modes' log lines */
+#endif
 /* the sleep mode (Kconfig POCKET_TANK_SLEEP_MODE): deepsleep is the two
  * stages below as they always were; none, screen and lightsleep turn off at
  * the top of enter_sleep_for (2026-10-08). An sdkconfig naming none of the
@@ -804,11 +808,13 @@ static bool keys_up_wait(const char *when) {
     return true;
 }
 static void enter_sleep_for(int wake_after_s) {
+#if CONFIG_POCKET_TANK_320X240
     /* the face-down gesture's sleep: the IMU stays awake through the grace so
        turning the screen up can wake the tank (the CYD, no PMIC: no rails
        cycle around it, so the latch-up guard below has nothing to guard) */
     bool by_face = s_sleep_by_face; s_sleep_by_face = false;   /* (this fork) taken before the refusals below, so a refused
                                                                     face-down sleep leaves no stale flag for the next one */
+#endif
     if (render_reset_erase_armed()) {           /* ERASE EVERYTHING is on the glass (ERASING) and begins within a frame or two: a sleep
                                                    would take its page down and drop it - the key does nothing just now */
         ESP_LOGW(TAG, "a sleep refused: ERASE EVERYTHING is about to begin");
@@ -874,7 +880,11 @@ static void enter_sleep_for(int wake_after_s) {
     snapshot_fish();
     audio_port_sleep();        /* amp low, codec down, rail off - before the rails cycle */
     batlog_add(pct0, mv0, display_port_brightness(), true, "sleep");
-    if (!by_face) imu_port_sleep();   /* quiesce BEFORE the rails cycle (latch-up guard) */
+#if CONFIG_POCKET_TANK_320X240
+    if (!by_face) imu_port_sleep();   /* quiesce BEFORE the rails cycle (latch-up guard) - (this fork) not a face-down sleep's, which wakes by it */
+#else
+    imu_port_sleep();          /* quiesce BEFORE the rails cycle (latch-up guard) */
+#endif
     display_port_sleep();
 #if defined(TANK_P4) && !defined(TANK_TAB5_HW)
     const bool boot_at_entry = !gpio_get_level(BTN_SLEEP);   /* (the Waveshare screens, 0.4.4 review: BOOT down here is a press begun after the
@@ -932,13 +942,15 @@ static void enter_sleep_for(int wake_after_s) {
          * slice, then arm stage 2's own. */
         esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
         if (why == ESP_SLEEP_WAKEUP_GPIO || battery_port_key_poll()) { pressed = true; break; }
-        /* a face-down sleep wakes when the screen is no longer face down -
+#if CONFIG_POCKET_TANK_320X240
+        /* (this fork) a face-down sleep wakes when the screen is no longer face down -
            turned up, or picked up. No answer from the IMU keeps it asleep:
            a bus hiccup must not wake the tank. */
         if (by_face && imu_port_face_down_now() == 0) {
             ESP_LOGI(TAG, "no longer face down: waking");
             pressed = true; break;
         }
+#endif
     }
     if (pressed) {                              /* a quick wake: resume in place */
         keys_up_wait("the wake");                /* the wake press, still down (stuck: the tank comes back anyway) */
@@ -957,9 +969,10 @@ static void enter_sleep_for(int wake_after_s) {
         return;
     }
     /* stage 2: the grace passed. The save (written before the grace) plus the
-       RTC clock cover the whole dark stretch at the next boot. The IMU kept
-       awake for a face-down wake sleeps now: deep sleep cannot hear it. */
-    if (by_face) imu_port_sleep();
+       RTC clock cover the whole dark stretch at the next boot. */
+#if CONFIG_POCKET_TANK_320X240
+    if (by_face) imu_port_sleep();              /* (this fork) the IMU kept awake for a face-down wake sleeps now: deep sleep cannot hear it */
+#endif
     if (wake_after_s <= 0 && night_powers_off()) {
         batlog_add(battery_pct(), battery_port_vbat_mv(), 0, true, "off");   /* mirrored to NVS: the morning reads it back */
         ESP_LOGI(TAG, "grace over: PMIC power-off (the PWR key or USB boots the tank; the night is lived through at that boot)");
@@ -1225,7 +1238,11 @@ static void enter_dark(int wake_after_s, bool by_face) {
 }
 #endif
 
-void device_sleep(int wake_after_s) { s_sleep_why = "the director"; enter_sleep_for(wake_after_s); }   /* director `deepsleep N` */
+#if CONFIG_POCKET_TANK_320X240
+void device_sleep(int wake_after_s) { s_sleep_why = "the director"; enter_sleep_for(wake_after_s); }   /* director `deepsleep N` (this fork: what asked, for the dark's line) */
+#else
+void device_sleep(int wake_after_s) { enter_sleep_for(wake_after_s); }   /* director `deepsleep N` */
+#endif
 
 /* the PWR key held 1.5 s: save and cut NOW, no grace (the same power-off the
  * grace ends in). No PMIC: deep sleep. */
@@ -1259,7 +1276,11 @@ static void enter_poweroff(void) {
     if (battery_port_poweroff()) vTaskDelay(pdMS_TO_TICKS(1000));  /* rails drop here */
     deep_sleep_now(0);   /* no PMIC (QEMU / bring-up) or write failed */
 }
-void device_poweroff(void) { s_sleep_why = "the director's poweroff"; enter_poweroff(); }   /* director `poweroff` */
+#if CONFIG_POCKET_TANK_320X240
+void device_poweroff(void) { s_sleep_why = "the director's poweroff"; enter_poweroff(); }   /* director `poweroff` (this fork: what asked, for the dark's line) */
+#else
+void device_poweroff(void) { enter_poweroff(); }   /* director `poweroff` */
+#endif
 #if defined(TANK_P4) && !defined(TANK_TAB5_HW) && defined(TANK_POWER_BENCH)   /* (a bench build only: PT_POWER_BENCH=1) */
 /* THE WAVESHARE BOARDS' SLEEP, ON THE BENCH (0.4.4, docs/home-power-0.4.4.md section 4; director `p4sleep`; the 10.1 is
    the board it is tried on - nothing a keeper reaches). The board's touch interrupt is GPIO 33 and BOOT is GPIO 35 (the
@@ -1401,7 +1422,9 @@ static void pwr_key_poll(int64_t now) {
     if (k == 3) { ESP_LOGW(TAG, "PWR key: a long press with no key-down before it - noise, ignored"); return; }
     if (now < KEY_BOOT_DEAF_US) { ESP_LOGI(TAG, "PWR key %s press in the boot's first seconds: the power-on press, ignored", k == 2 ? "long" : "short"); return; }
     ESP_LOGI(TAG, "PWR key: %s press", k == 2 ? "long" : "short");
-    s_sleep_why = k == 2 ? "the PWR key, held" : "the PWR key";
+#if CONFIG_POCKET_TANK_320X240
+    s_sleep_why = k == 2 ? "the PWR key, held" : "the PWR key";   /* (this fork) what asked, for the dark's line */
+#endif
     if (k == 2) enter_poweroff(); else enter_sleep();
 }
 
@@ -2409,10 +2432,7 @@ static void sleep_button_poll(int64_t now) {
 #elif defined(TANK_P4) && !defined(TANK_TAB5_HW)
             if (!s_pmic && held >= BTN_DEBOUNCE_US) boot_dark_or_tanks(s_btn_once && s_btn_up_at == now, now);
 #else
-            if (!s_pmic && held >= BTN_DEBOUNCE_US) {
-                s_sleep_why = "BOOT";
-                enter_sleep();
-            }
+            if (!s_pmic && held >= BTN_DEBOUNCE_US) enter_sleep();
 #endif
         }
 #if CONFIG_POCKET_TANK_320X240
@@ -2570,8 +2590,10 @@ static void reset_tank(void) {
     progression_reset(&tank, (uint32_t)esp_timer_get_time() ^ 0xC0FFEEu);
     notice_sync(&tank);                         /* a fresh tank has nothing to announce */
     brightness_save();                          /* the erase took the setting with it */
-    orientation_save();                         /* ... and this one */
+#if CONFIG_POCKET_TANK_320X240
+    orientation_save();                         /* ... and this one (this fork: the SCREEN row's) */
     sleep_setting_save();                       /* ... and the SLEEP row's, if the keeper chose one (this fork) */
+#endif
     ESP_LOGI(TAG, "fresh tank: %s + %s, both fry", tank.fish[0].name, tank.fish[1].name);
     if (touch_port_shelf()) shelf_close();      /* (the welcome takes the glass alone: nothing under it reads the finger, TCH-3) */
     s_shelf_want = false;
@@ -2819,6 +2841,7 @@ static void tank_task(void *arg) {
           int live = (q & 2) != 0, side = q & 1;     /* "inv" stays the turned-over half (an older build reads it); "side" is the rest (0.3.9.3) */
           if (live != kept) { nvs_u8_put("inv", live); kept = live; }
           if (side != kept_side) { nvs_u8_put("side", side); kept_side = side; } }
+#if CONFIG_POCKET_TANK_320X240
         /* (this fork) the live way up, in quarter turns since 0.3.9.3 (a side
            only on the square and the pendant, imu_port_sides): */
 #if CONFIG_POCKET_TANK_IMU_FACE_DOWN_SLEEP
@@ -2831,7 +2854,6 @@ static void tank_task(void *arg) {
         int live = orientation_flipped() ? 2 : 0;   /* no auto-flip: the keeper's SCREEN choice alone (the IMU still senses handling) */
 #endif
         int q = tank_orient(&tank, live);   /* the live way up, or the one settings' ROTATION locked (0.3.2; a side, 0.3.9.3) */
-#if CONFIG_POCKET_TANK_320X240
         /* (this fork) a 320x240 board offers ROTATION only with an IMU
            answering in a face-down build (render_settings_set_imu, below) -
            the CYD with its MPU-6050; otherwise its row is SCREEN (the
@@ -2844,6 +2866,8 @@ static void tank_task(void *arg) {
         rotation_row = s_imu;
 #endif
         if (!rotation_row) q = live;
+#else
+        int q = tank_orient(&tank, imu_port_quarter());   /* the live way up, or the one settings' ROTATION locked (0.3.2; a side, 0.3.9.3) */
 #endif
 #ifdef TANK_WATCH
         q = tank_screen_turned(&tank) ? 2 : 0;  /* worn on a wrist the live flip never runs (the arm swings through every angle):
@@ -2927,8 +2951,11 @@ static void tank_task(void *arg) {
           }
 #endif
           else if (w == SET_TAP_ROTATE) ESP_LOGI(TAG, "settings: rotation %s", v ? (tank.orient_q == 2 ? "LOCKED (turned over)" : tank.orient_q ? "LOCKED (on a side)" : "LOCKED (upright)") : "unlocked (the picture follows the tank)");
-          else if (w == SET_TAP_FLIP) orientation_set(v != 0);              /* the CYD's SCREEN row (no IMU) */
-          else if (w == SET_TAP_SLEEP) sleep_setting_set(v); }              /* the 320x240 boards' SLEEP row: NEVER / SCREEN / LIGHT */
+#if CONFIG_POCKET_TANK_320X240
+          else if (w == SET_TAP_FLIP) orientation_set(v != 0);              /* (this fork) the CYD's SCREEN row (no IMU) */
+          else if (w == SET_TAP_SLEEP) sleep_setting_set(v);                /* (this fork) the 320x240 boards' SLEEP row: NEVER / SCREEN / LIGHT */
+#endif
+        }
         { int a = touch_port_take_adv();                                /* the ADVANCED page: a size SET, a touch map kept or dropped */
           if (a == ADV_ACT_CELL) { adv_save(a); battery_port_set_cell(adv_cell()); audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE); }
           else if (a == ADV_ACT_FIT) { adv_save(a); audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE);
@@ -3733,8 +3760,10 @@ void app_main(void) {
     { int carried = batlog_init();       /* the battery log survives every reset but a power-on */
       if (carried) ESP_LOGI(TAG, "batlog: %d samples carried through the reset (director `batlog` reads them)", carried); }
     brightness_init();
-    orientation_init();
+#if CONFIG_POCKET_TANK_320X240
+    orientation_init();                      /* (this fork) the 320x240 boards' SCREEN row */
     sleep_setting_init();                    /* (this fork) the 320x240 boards' SLEEP row */
+#endif
 #ifdef SLEEP_SETTING_ROW
     ESP_LOGI(TAG, "sleep mode: %s (%s)", SLEEP_MODE_NAME, sleep_setting_saved() ? "chosen in settings" : "the build's default, nothing chosen in settings");
 #endif
@@ -3817,8 +3846,12 @@ void app_main(void) {
     }
 #endif
     blackbox_boot_commit(false);      /* the boot record: the PMIC as found, the reset, the run before */
+#if CONFIG_POCKET_TANK_320X240
     s_imu = imu_port_init(board_i2c_bus());   /* screen auto-flip; absent IMU = always upright (never seeded: nothing could turn it back) */
-    if (s_imu) {
+    if (s_imu) {                              /* (this fork) kept: ROTATION or SCREEN, and the face-down gesture (tank_task) */
+#else
+    if (imu_port_init(board_i2c_bus())) {   /* screen auto-flip; absent IMU = always upright (never seeded: nothing could turn it back) */
+#endif
         imu_port_sides(display_port_quarters());   /* the square's and the pendant's own builds stand on a side too (0.3.9.3) */
         imu_port_seed_quarter((nvs_u8("inv", 0) ? 2 : 0) | (nvs_u8("side", 0) ? 1 : 0));   /* the way up it had before this boot (written at each turn) */
     }                                 /* (before update mode: its pages turn with the tank too, 0.3.9.3) */
