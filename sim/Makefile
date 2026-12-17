@@ -366,9 +366,11 @@ endif
 SELFTESTS += --selftest-den-shade --selftest-crab-walkin   # THE DEN'S SHADE on what is inside only, none with its lamp on; the crab into its shelter whole, its feet on the line (Strato 11-22, 0.4.3)
 SELFTESTS += --selftest-den                # THE CASTLE IN THREE STAGES, A SOLID BACK: no leaf over the crab in the den, the shape by the stage, the baked lights, the den's floor, the shop's upgrades, the save (0.4.3)
 # this fork: the 320 x 240 world leaves out the UPDATES page's two faces, UPDATES and WI-FI - its boards have no update
-# channel, so no UPDATES button, and they never ask for a network (CYD.md)
+# channel, so no UPDATES button, and they never ask for a network (CYD.md) - and 0.4.5's --selftest-back-press, which
+# presses BACK TO TANK on update mode's NO RADIO and NO ANSWER pages: these boards never restart into update mode
+# (main.c's request_update), and its pages are not laid out for them - the button row, UPD_BTN_Y 296, is under the 240 px glass
 ifdef 320X240
-SELFTESTS := $(filter-out --selftest-wifi3 --selftest-updui,$(SELFTESTS))
+SELFTESTS := $(filter-out --selftest-wifi3 --selftest-updui --selftest-back-press,$(SELFTESTS))
 endif
 # this fork: --selftest-pw's leg Q (0.4.4 audit r2) runs node on upstream's backup page, ../site/src/assets/tankbackup.js,
 # which the public tree does not carry: without the two, Q fails in every world - upstream's own 1.8 too - and each world's
