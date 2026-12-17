@@ -170,6 +170,17 @@ static int selftest_sh_seen(int hours) {
         for (int si = 0; si < 2; si++) for (int ii = 0; ii < 3; ii++) for (int xi = 0; xi < 2; xi++) {
             sh_seen_tank(SEED[si], 0, 0.6f, false);                             /* (every piece BEHIND) */
             tank.sd_unlocks &= ~(uint32_t)SD_ITEM_VOLCANO;               /* (no volcano yet) */
+#ifdef CONFIG_POCKET_TANK_320X240
+            /* (this fork) the post's piece alone with the volcano. On the 320 px floor the five pieces' boxes, the 1.8's, cover it from
+               x 26 to 293 and the volcano's reaches y 16: under the bought volcano no way out round the pieces is left (exit_round's
+               sides fall past the glass, and over the top needs the block's top at y 62 or lower), so the seahorse that lets go swims
+               to its next hold in the old post's stack, hidden, and shows at once as it settles there - 0 to 393 px in a frame (seed
+               91, the coral's post, the volcano +60). As --selftest-sh-trap-more's fish: a full floor gives no way round. Alone, its
+               walk out goes round the two pieces, as upstream's does round several (CYD.md, Still open, for the pop on a full floor) */
+            {   static const uint32_t OTHERS = SD_ITEM_CASTLE | SD_ITEM_CORAL | SD_ITEM_CLUSTER | SD_ITEM_TREE;
+                const uint32_t own = ITEM[ii] == 2 ? SD_ITEM_CASTLE : ITEM[ii] == 3 ? SD_ITEM_CORAL : SD_ITEM_CLUSTER;
+                tank.sd_unlocks &= ~(OTHERS & ~own); }
+#endif
             if (!tank_seahorse_post(&tank, ITEM[ii], 0)) continue;
             for (int k = 0; k < 25; k++) tank_tick(&tank, 0.04f, advisor_rules);
             tank.sd_unlocks |= SD_ITEM_VOLCANO; tank_decor_set(&tank, 9, tank_decor_x(&tank, ITEM[ii]) + DX[xi], DECOR_Z_BACK); tank_decor_raise(&tank, 9);   /* (bought: on top) */
