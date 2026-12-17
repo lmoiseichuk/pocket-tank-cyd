@@ -10064,8 +10064,8 @@ static int selftest_den(const char *prefix) {
                                                                    FRONT's den hides the stone at the den's middle but for 1 px here,
                                                                    (160,227), under the staging's 10 - and on the 1.8 too only 1 px of
                                                                    stone shows: its 15 are that one and 14 of the crab's own red, a colour
-                                                                   step apart over the stone. Under the den's right side 30 px of it show
-                                                                   beside the crab's claw, 5 in the den's middle, at every stage */
+                                                                   step apart over the stone. Under the den's right side 25 px of stone show
+                                                                   beside the claw at every stage, and 5 of the claw's red in the den's middle */
 #endif
             DEN_STAGE(stage, front ? DECOR_Z_FRONT : DECOR_Z_BACK, kind == C_NIGHT); if (crab) DEN_CRAB();
             if (kind == C_NIGHT) { tank.sd_unlocks |= SD_ITEM_PUMPKIN; tank_pumpkin_place(&tank); tank_decor_set(&tank, 8, X - 120, DECOR_Z_BACK); }
