@@ -15415,6 +15415,9 @@ static void fish_glyph(ctx_t *c, float cx, float cy, float r, uint32_t rgb) {
     fill_poly(c, xs, ys, 3, rgb);
     fill_ellipse(c, cx, cy, r * 1.6f, r, rgb, 255);
 }
+#ifdef CONFIG_POCKET_TANK_320X240
+#include "icons_small.h"   /* (this fork) the 24 px and half-size copies below (tools/gen_icons_small.py), a 320 x 240 build's alone */
+#endif
 /* the page's art for a badge: the 24 px copy on the CYD (see MSP_ICON), the
    art itself otherwise. The detail modal keeps the full size. Every ms_*
    badge needs its pair here: one missing draws 32 px art in a 24 px slot,

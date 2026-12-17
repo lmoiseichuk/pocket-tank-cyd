@@ -138,6 +138,11 @@ endif
 ifneq ($(strip $(P4)$(TAB5)),)   # THE BIG SCREENS' ICONS PACKED (0.4.5): their worlds build icons_z.c as the boards do; --selftest-icon-pack
 APP_SRCS  := $(filter-out ../common/icons.c,$(APP_SRCS)) ../common/icons_z.c selftest_icon_pack.c
 endif
+# this fork: the small copies of upstream's art the 320 x 240 world draws (tools/gen_icons_small.py), a file of their
+# own, built beside icons.c or, with POCKET_ICONS_PAGED, beside icons_pz.c
+ifdef 320X240
+APP_SRCS  += ../common/icons_small.c
+endif
 OBJS      := $(patsubst %.c,$(BUILD)/%.o,$(filter-out ../common/%,$(APP_SRCS))) $(patsubst ../common/%.c,$(BUILD)/common/%.o,$(filter ../common/%,$(APP_SRCS)))
 
 $(OUT): $(OBJS)
