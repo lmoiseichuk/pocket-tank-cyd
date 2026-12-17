@@ -10112,10 +10112,12 @@ static int selftest_den(const char *prefix) {
             if (has) h.sd_unlocks &= ~(item == 2 ? (uint32_t)SD_ITEM_CASTLE : (uint32_t)SD_ITEM_CORAL);
             AS_R(&h, S0, false);
 #ifdef CONFIG_POCKET_TANK_320X240
-            const int ft_w = 3;   /* (this fork) by three pixels here: a seagrass nub (a bed at growth 0 still draws one, render.c) stands
-                                     over the stage-2 castle BEHIND's right foot - bed 2's third frond, at x 222 - in both frames alike,
-                                     so the castle's pixel under it at (222,223), which the cut rightly takes, stands 3 px from the rest
-                                     of its drawn footprint; on the 1.8 every pixel the cut takes stands 2 px from it at most */
+            /* (this fork) by three pixels where the stone stands at the stage-2 castle BEHIND's right foot, at the wall's edge and on
+               the mound: a seagrass nub (a bed at growth 0 still draws one, render.c) stands over that foot - bed 2's third frond, at
+               x 222 - in both frames alike, so the castle's pixel under it at (222,223), which the cut rightly takes, stands 3 px from
+               the rest of its drawn footprint. Every other pixel the cut takes, here and on the 1.8, stands 2 px from it at most, so
+               every other cell keeps the two, and the 1.8's reach */
+            const int ft_w = item == 2 && stage == 2 && !front && (kind == C_EDGE || kind == C_MOUND) ? 3 : 2;
 #else
             const int ft_w = 2;
 #endif
