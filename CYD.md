@@ -176,8 +176,12 @@ with lines copied from other files traced to them (`-C -C -C`). Reading it:
   `gen_icons_small.py`'s PIL import and paths). One from v0.3.9.3 on: out.
 - **Lines of another contributor** (adampog's `display_port_spi.c` and
   `sdkconfig.defaults.wst`): not LM's to license. Out.
-- **Generated** (`sim/testdata/saves/2026-10-08-1328-cyd.sav`, written by
-  the CYD build from upstream's v0.2.0 fixture): out.
+- **Generated** (`sim/testdata/saves_320x240/2026-10-08-1328-cyd.sav`,
+  written by the CYD build from upstream's v0.2.0 fixture;
+  `common/icons_small.c` and `common/icons_small.h`, written by
+  `tools/gen_icons_small.py` with upstream's own generator from upstream's
+  art, whose pixels stay under upstream's terms, as `icons_small.h`'s
+  header says): out.
 - `LICENSE-MIT-CYD` and `NOTICE-CYD` print too: they are the notices, not
   files of the port, and stay out of the list.
 
@@ -2398,6 +2402,21 @@ upstream's text but for one block.
    the driver. The file list printed the same paths as at 0.4.3, with the
    same histories, so `LICENSE-MIT-CYD`'s list and the SPDX headers stayed
    as they were.
+
+   At 0.4.5 `NOTICE`'s third-party paragraph dropped `sim/lvgl/`, since the
+   simulator no longer clones LVGL, and `CONTRIBUTING.md` says the good
+   ports are linked from `docs/PORTS.md`, which lists this fork, where it
+   said the README; no `Required Notice:` line changed, nor did `LICENSE`.
+   `NOTICE-CYD` dropped `sim/lvgl/` too. The file list printed 0.4.4's
+   paths, the CYD's old-layout fixture moved to
+   `sim/testdata/saves_320x240/`, and two new ones, `common/icons_small.c`
+   and `common/icons_small.h`: the small icon copies left `icons.c` and
+   `icons.h` for files of their own (step 2). Both are generated from
+   upstream's art, so they are out, as *Licence* reads a generated file, and
+   their headers say why they name no licence of their own. The upstream
+   lines blame finds in the listed files are still all from v0.3.9.2 or
+   earlier (`tools/gen_icons_small.py`'s PIL import and paths among them),
+   so `LICENSE-MIT-CYD`'s list and the SPDX headers stayed as they were.
 
 4. **The simulator, in all seven worlds:**
 
