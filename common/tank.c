@@ -2799,6 +2799,14 @@ void tank_floor_stand(tank_t *t, uint32_t bit) {
 #define SH_LAG_S        0.55f
 #define SH_EASE_PX      34.0f
 #define SH_TAP_RADIUS   26.0f
+#ifdef CONFIG_POCKET_TANK_320X240
+/* (this fork) THE GLASS'S TOP: the highest coil a hold may have on a 240 px glass - its tap circle (SH_TAP_RADIUS round the point
+   SH_BODY_UP over the coil) under the feed zone, y 70, and so its sprite (33 rows over the coil, render.c seahorse_box) whole on
+   the glass. The pieces keep the 1.8's pixels, so the volcano's far rim, fy - 196, stands at y 28 BEHIND and 36 IN FRONT here,
+   and 0.4.5's share takes it: there the seahorse's crown ran off the glass's top, and a feeding tap near it opened its card -
+   touch_port_ft3168.c asks the critters before tank_touch_tap feeds. It is not offered here (sh_post_seen) */
+#define SH_HOLD_TOP     (FEED_ZONE_Y + SH_BODY_UP + SH_TAP_RADIUS)
+#endif
 #define SH_SAND_Y       (TANK_BOT - 21.0f)   /* the coil's centre resting on the floor */
 #define SH_GRIP_SWORD   0.72f                /* a sword leaf is gripped higher, where it is narrow */
 typedef struct { uint8_t kind, front; int8_t bed, frond, item; float x, y, hw; } sh_cand_t;
@@ -3050,6 +3058,11 @@ static bool sh_body_seen(const tank_t *t, const int *over, int no, float x, floa
     return clear >= 3;
 }
 static bool sh_post_seen(const tank_t *t, int item, float x, float y) {   /* on a post: the pieces ranked over that piece */
+#ifdef CONFIG_POCKET_TANK_320X240
+    if (y < SH_HOLD_TOP) return false;                                    /* (this fork, THE GLASS'S TOP: the volcano's far rim. Kept in
+                                                                             sh_posts, whose index --selftest-seahorse-post and the tree's
+                                                                             H take; the volcano's share goes to its shoulder and cave) */
+#endif
     int over[6], no = 0;
     for (int k = 0; k < 6; k++) if (SH_OVER_P[k] != item && tank_decor_in(t, SH_OVER_P[k]) && tank_decor_above(t, SH_OVER_P[k], item)) over[no++] = SH_OVER_P[k];
     return sh_body_seen(t, over, no, x, y);

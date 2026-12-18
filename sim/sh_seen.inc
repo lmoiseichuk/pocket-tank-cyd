@@ -78,6 +78,16 @@ static int sh_tops(void) {
 }
 
 #define SHS_HID_MAX 0.015f    /* B: off the glass at most this share of the time in all - swims behind a piece on the way to a post (1.8 0.6%, P4 0.9%) */
+#ifdef CONFIG_POCKET_TANK_320X240
+/* (this fork) 2% on the 320 px floor. The pieces keep the 1.8's sizes, and their boxes leave 3.4% of this water clear of every one
+   (the 1.8's 39%): a swim to a hold in sight runs behind them for longer, its stack changing only in clear water or as it settles,
+   and with the volcano's far rim not offered (tank.c SH_HOLD_TOP) the volcano's share goes to holds it reaches behind the pieces.
+   With tank.c's 320 x 240 rules the seahorse is off the glass in 1.51% of B's samples, on its way to a hold or in the frame
+   it settles in, so upstream's 1.5% passed or failed B by where its 10 s samples fell. The stale bed's stack it is here to catch
+   read 6.45% */
+#undef  SHS_HID_MAX
+#define SHS_HID_MAX 0.02f
+#endif
 #define SHS_RUN_MAX 2         /* B: ... and never three samples running (10 s apart): no spell of 30 s or more (a long swim behind the volcano: two) */
 static long sh_seen_glass(uint16_t *A, uint16_t *B) {   /* how many px of the glass the seahorse is, this moment */
     static tank_t g; g = tank; g.sd_unlocks &= ~(uint32_t)SD_ITEM_SEAHORSE;
@@ -91,6 +101,19 @@ static long sh_seen_glass(uint16_t *A, uint16_t *B) {   /* how many px of the gl
    PT_SH_SEEN_EVERY=5 brings that measure back (it fails C on the Mac too) */
 static int g_shs_every = 1;
 static bool sh_pop(long prev, long d) { return (prev >= 60 && d < 20) || (prev < 20 && d >= 60); }
+#ifdef CONFIG_POCKET_TANK_320X240
+/* (this fork) THE GLASS'S TOP (tank.c SH_HOLD_TOP): perched on a post or a sword leaf where a feeding tap - on the feed zone's row
+   nearest its tap point, right over it - lands on the seahorse: its card comes up and no pellet drops (touch_port_ft3168.c asks
+   the critters before tank_touch_tap feeds). There its crown is near the glass's top, or over it */
+static bool sh_seen_high(void) {
+    if (tank.sh_mode != SH_PERCH) return false;
+    const bool leaf = tank.sh_akind == SH_ANCHOR_BLADE && tank_veg_kind(&tank, tank.sh_bed) == VEG_KIND_SWORD;
+    if (tank.sh_akind != SH_ANCHOR_POST && !leaf) return false;
+    const float top = tank_glass_top(tank.sh_x), cy = tank.sh_y - SH_BODY_UP;   /* (tank_seahorse_hit's centre: its tap point) */
+    const float ty = cy < top ? top : cy > top + FEED_ZONE_Y - 1 ? top + FEED_ZONE_Y - 1 : cy;
+    return tank_seahorse_hit(&tank, tank.sh_x + 4 * tank.sh_facing, ty);
+}
+#endif
 static void sh_seen_tank(uint32_t seed, int mixz, float grass, bool plant) {
     char sv[500]; snprintf(sv, sizeof sv, "%s-shseen.sav", sim_shelf_dir()); setenv("POCKET_TANK_SAVE", sv, 1); remove(sv);
     tank_init(&tank, seed); progression_boot(&tank); progression_setup_done(&tank);
@@ -128,6 +151,9 @@ static int selftest_sh_seen(int hours) {
     }
     {   /* B: every depth mix, grown grass */
         long rule_bad = 0; int worst_m = -1, longest = 0, longest_m = -1; float worst = 0; long samples = 0, hidden = 0, on_post = 0, hid_post = 0;
+#ifdef CONFIG_POCKET_TANK_320X240
+        long high = 0;                                                /* (this fork) frames perched over the feed zone (sh_seen_high) */
+#endif
         for (int m = 0; m < 32; m++) {
             sh_seen_tank(777 + m, m, 0.6f, true);
             long s = 0, h = 0, hp = 0; int run = 0;
@@ -143,6 +169,9 @@ static int selftest_sh_seen(int hours) {
 #endif
                 tank_tick(&tank, 0.04f, advisor_rules); tank.light_override = true; tank.light_on = true; tank.night = false;
                 if (n % 1500 == 0) for (int b = 0; b < tank_veg_beds(&tank); b++) tank_veg_set(&tank, b, 0.6f);
+#ifdef CONFIG_POCKET_TANK_320X240
+                if (sh_seen_high()) { if (high++ < 2) printf("sh-seen B: mix %d: on %s at %.0f,%.0f, its tap circle over the feed zone\n", m, tank_seahorse_holding(&tank), tank.sh_ax, tank.sh_ay); }
+#endif
                 if (n % 250) continue;
                 const long d = sh_seen_glass(A, B);
                 const bool leaf = tank.sh_akind == SH_ANCHOR_BLADE;           /* (a frond: a sword leaf or a seagrass blade) */
@@ -172,6 +201,10 @@ static int selftest_sh_seen(int hours) {
         if (longest > SHS_RUN_MAX) SSF("B: mix %d: off the glass %d samples running (%d s or more; want a swim past a piece, under 30 s)", longest_m, longest, (longest - 1) * 10);
         printf("sh-seen B: 32 mixes x %d h: off the glass %.2f%% of %ld samples (worst mix %d, %.1f%%; longest spell %d samples, mix %d); holding %ld, hidden there %ld\n",
                hours, 100.0 * hidden / samples, samples, worst_m, worst * 100, longest, longest_m, on_post, hid_post);
+#ifdef CONFIG_POCKET_TANK_320X240
+        if (high) SSF("B: %ld frames perched on a post or a sword leaf with its tap circle over the feed zone", high);
+        printf("sh-seen B: perched with its tap circle over the feed zone %ld frames of %ld\n", high, (long)hours * 3600 * 25 * 32);
+#endif
     }
     {   /* C: a volcano bought over the post it holds - it lets go and swims clear, never popping in or out on the way. Several tanks and
            pieces (the coral, the castle, the reef cluster; the volcano on top of the post and beside it), so the walk out crosses other
