@@ -564,8 +564,8 @@ case, where BOOT cannot be reached.
 
 NO, BACK, a sleep, or twenty seconds with no answer keep everything.
 
-The five seconds are new in 0.3.9.2, so that a child cannot wipe a tank by
-accident. A tap sooner is an ordinary tap - on the surface it drops
+BOOT's five seconds are new in 0.3.9.2, so that a child cannot wipe a tank
+by accident. A tap sooner is an ordinary tap - on the surface it drops
 pellets, on a fish it opens its card - and letting go of BOOT then puts the
 tank to sleep, as a short press does. A finger already on the glass when
 the five seconds are up does not count: lift it and tap again.
@@ -3076,10 +3076,10 @@ upstream's text but for one block.
 6. **The eight firmware images build:** `tools/build_cyd.sh` with no port;
    the Touch-LCD-2 with `idf.py` into `build_wst`, as
    *The Waveshare ESP32-S3-Touch-LCD-2* shows;
-   the 1.8, the round board, the watch and the square with `idf.py`, each
-   into its own build directory, with the switches upstream's
-   `tools/flash*.sh` pass on every line (0.4.5's README.md no longer lists
-   the lines):
+   the 1.8, the round board, the watch and the square with `idf.py` from
+   `firmware/`, each into its own build directory, with the switches
+   upstream's `tools/flash*.sh` pass on every line (0.4.5's README.md no
+   longer lists the lines):
 
    ```sh
    SW="-DPT_I2C_STOCK=0 -DPT_I2C_FAULT=0 -DPT_POCKET_ICONS_PAGED=0 -DPT_BOARD_POCKET_PAGES=0 -DPT_ICONS_PACKED=1"
