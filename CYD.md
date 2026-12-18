@@ -2780,27 +2780,31 @@ upstream's text but for one block.
      `cal_point` path needs a look there;
    - a line of the fork's outside its 320 x 240 block: it compiles into
      upstream's worlds and boards, which then build other code than
-     upstream's, though their pages can stay the same, so a compare of
-     pages cannot see it. 0.4.5's sync found such lines in `render.c`
-     (the growth strip's table, the shop pop-up's art place, the SCREEN and
-     SLEEP setters: the pixels were upstream's only because every shop icon
-     is 32 px wide), `sim/main.c` (the grass loop's A/B count, a bed line,
-     the pips bound, the CYD's fixture among upstream's), the touch port
-     (the holds, the dark's section, the log line's rows; upstream's boards
+     upstream's, though their pages can stay the same, so a compare of pages
+     cannot see it. 0.4.5's sync found such lines in `render.c` (the growth
+     strip's table, the shop pop-up's art place, the SCREEN and SLEEP
+     setters: the pixels were upstream's only because every shop icon is
+     32 px wide), `sim/main.c` (the grass loop's A/B count, a bed line, the
+     pips bound, the CYD's fixture among upstream's), the touch port (the
+     holds, the dark's section, the log line's rows; upstream's boards
      warned that `s_tlock_held` was not used), `firmware/main/main.c` (the
      face-down sleep, `s_sleep_why`, the SCREEN and SLEEP rows) and
-     `icons.c` and `icons.h` (the 33 copies). Since then the fork passes
-     upstream as it is: upstream's files stay untouched where they can be,
-     every line of the fork's that compiled into upstream's worlds or
-     boards sits in a 320 x 240 block, upstream's line in the `#else` where
-     the two differ, and what an upstream file need not hold goes into a
-     file of the fork's own (`icons_small.c`, `saves_320x240`). Two checks
-     hold it at every sync: the assembly sweep of step 5, every simulator
-     unit of upstream's six worlds compiled in both trees, and the firmware
-     objects of step 6, the 1.8's, the round board's, the watch's and the
-     square's `main.c.obj`, `touch_port_ft3168.c.obj` and tankcore's
-     `render.c.obj` and `icons.c.obj` against upstream's own build, code,
-     data and strings.
+     `icons.c` and `icons.h` (the 33 copies), and moved each into a
+     320 x 240 block or a file of the fork's own. The fork's rule since then
+     is to pass upstream as it is: upstream's files stay untouched where
+     they can be; a line of the fork's that would change what upstream's
+     worlds or boards compile goes in a 320 x 240 block, upstream's line in
+     the `#else` where the two differ, but for what *What this fork changes*
+     names as reaching upstream's boards; and what an upstream file need not
+     hold goes into a file of the fork's own (`icons_small.c`,
+     `saves_320x240`). Two checks hold it at every sync: the assembly sweep
+     of step 5, every simulator unit of upstream's six worlds compiled in
+     both trees, and the firmware objects of step 6, the 1.8's, the round
+     board's, the watch's and the square's `main.c.obj`,
+     `touch_port_ft3168.c.obj` and tankcore's `render.c.obj` and
+     `icons.c.obj` against upstream's own build, code, data and strings. At
+     0.4.5's sync no other firmware object was compared with upstream's
+     build.
 
 3. **The licence.** Upstream's `LICENSE`, `NOTICE` and `CONTRIBUTING.md`
    come in as upstream has them and are never edited here. See whether this
