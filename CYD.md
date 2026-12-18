@@ -2029,7 +2029,9 @@ upstream's text but for one block.
      `EVP_TILE_Y`, `EVP_TILE_H`, `EVP_BTN_Y` or `evo_hit`'s 10 px slop is
      checked against it. The fork's
      settings taps, `SET_TAP_FLIP` and `SET_TAP_SLEEP`, are 40 and 41,
-     `#define`s beside upstream's enum (below says why).
+     `#define`s beside upstream's enum (below says why), and since 0.4.5's
+     sync `render_settings_title_box` says where the SETTINGS title stands
+     for START OVER's hold.
    - `common/render.c` - the CYD's paths for the card, the badges, the shop's
      coin and rows and the settings rows; since 0.4.3's sync also the icon
      feet's half-size sprites (`foot_art`, `bowl_icon_half`), the cards over
@@ -2040,7 +2042,14 @@ upstream's text but for one block.
      the milestones modal's corner arrows (`ms_arrow_chevron`). An upstream
      change to the triangle lands in the `#else` and is repeated in the
      320 x 240 branch; one to `ms_chevron`'s look reaches the TANK row's page
-     arrow but not the corner arrows.
+     arrow but not the corner arrows. Since 0.4.5's sync the milestones'
+     growth strip (`GX`) and the shop pop-up's art place (`ax`, `ay`) are
+     320 x 240 branches with upstream's numbers in the `#else`, the SCREEN
+     and SLEEP setters (`render_settings_set_flip`, `_imu`, `_sleep`) are
+     compiled for 320 x 240 alone, `icons_small.h` is included in a 320 x 240
+     block before `badge_art`, and `render_settings_touch` holds the SETTINGS
+     title for START OVER in one. An upstream change to the strip or the
+     pop-up's art lands in the `#else` and is repeated in the branch.
    - `firmware/main/main.c` - the IMU, the sleep modes and the dark, the
      SCREEN and SLEEP settings, the update paths the CYD leaves out, the sleep's
      grace on a 320 x 240 board (20 minutes with no PMIC, where upstream
@@ -2050,23 +2059,64 @@ upstream's text but for one block.
      BOOT's press is a chain - the 320 x 240 window, then upstream's
      Waveshare dark glass or MY TANKS, then the plain press - and
      `device_poweroff` keeps the fork's sleep reason beside upstream's P4
-     and Tab5 bench lines.
+     and Tab5 bench lines. Since 0.4.5's sync every line of the fork's in
+     `main.c` sits in a 320 x 240 block, upstream's line in the `#else`
+     where the two differ: the IMU's face-down sleep in `enter_sleep_for`,
+     `s_sleep_why`, the SCREEN and SLEEP rows, BOOT's sleep, and the way up
+     through `orientation_flipped()`. The fork's two settings rows stay after
+     upstream's ROTATION line in the settings chain: put before it, they
+     changed the order in which the CYD's chain tests its answers. Upstream's
+     START OVER branch is upstream's as it is, its `#if` gaining
+     `CONFIG_POCKET_TANK_320X240`. `Kconfig.projbuild` offers the
+     sleep mode none, the face-down gesture and the IMU's auto-flip on the
+     320 x 240 boards alone, since `main.c` honours them in their blocks
+     only. The merge at 0.4.5 met the fork here once: `enter_sleep_for`
+     gives the P4's kept card pictures back, upstream's line, before the
+     fork's face-down and SLEEP row block.
    - `sim/main.c`, and since 0.4.3's sync upstream's harnesses beside it
      (`selftest_touch.c`, `selftest_libload.c`, `selftest_move.c`,
-     `selftest_octokeep.c`, `selftest_full_reset.c`,
-     `selftest_critshelf.c`, `selftest_upgrade042.c`, `stretch_test.inc`,
-     `evo_kept_test.inc`, `updui_shot.c`, and since 0.4.4's
-     `decline_test.inc`, `selftest_tree.c` and `sh_trap_test.inc`) - the
-     320 x 240 world's selftest branches and snapshots.
-   - `sim/Makefile` - the 320 x 240 world, and since 0.4.4's sync the two
-     `--selftest-pw` lines, upstream's with their letters wrapped in
-     `$(subst $(PW_SKIP),,...)` (step 4). When upstream changes either
-     line, take upstream's and wrap its letters again; the fork's block
-     above them, which holds `PW_SKIP ?=`, gives the reason. If upstream
-     ships `site/`, or makes leg Q skip itself, `PW_SKIP` can go.
+     `selftest_octokeep.c`, `selftest_full_reset.c`, `selftest_critshelf.c`,
+     `selftest_upgrade042.c`, `stretch_test.inc`, `evo_kept_test.inc`,
+     `updui_shot.c`, and since 0.4.4's `decline_test.inc`, `selftest_tree.c`
+     and `sh_trap_test.inc`, and since 0.4.5's `selftest_upgrade044.c` and
+     `sh_seen.inc`) - the 320 x 240 world's selftest branches and snapshots.
+     0.4.5's merge met the fork in `sim/main.c` at the top of `main()`
+     (upstream's `PT_SH_SHARE_OLD` hook and the fork's SLEEP row start
+     state, both kept) and twice in `selftest_touch.c`, where upstream's
+     feeding-burst group (`notice_burst`) and the fork's `xt_hold_port` are
+     each defined whole and both stand in the group list, upstream's first.
+     Since 0.4.5's sync the fork's lines in `sim/main.c` that compiled into
+     upstream's worlds are this world's alone, upstream's lines in the
+     `#else`: the grass loop's A/B count (`gl_ab_diff`), `--selftest-tend`'s
+     bed line and `--selftest-shop`'s pips bound. The CYD's old-layout
+     fixture moved out of upstream's `sim/testdata/saves` into
+     `sim/testdata/saves_320x240`, which only this world's
+     `--selftest-saves` reads, so upstream's worlds read upstream's 20
+     fixtures and this one 21; the fixture's account is in the comment that
+     reads its folder, and upstream's `testdata/saves/README.md` is
+     upstream's again.
+   - `sim/Makefile` - the 320 x 240 world: its build and `icons_small.c`,
+     the tests it leaves out (pages these boards never show, below) and the
+     one it adds, the Tab5's `--selftest-start-hold`. Since 0.4.5's sync the
+     two `--selftest-pw` lines are upstream's as upstream has them: from
+     0.4.4's sync the fork wrapped their letters in
+     `$(subst $(PW_SKIP),,...)`, so that `PW_SKIP=Q` could take out leg Q,
+     which needs upstream's `site/`; 0.4.5's Q skips itself in a tree
+     without it, and the wraps went, with the conflict they brought to every
+     sync. 0.4.5's merge met that wrapped line beside upstream's six new
+     controls.
    - `firmware/main/touch_port_ft3168.c` - the FT6336's and the CST816D's
      init, the CYD's turn, and the 5 s holds that open MY TANKS on a locked
-     glass and from an experimental tank's corner.
+     glass and from an experimental tank's corner. Since 0.4.5's sync every
+     line of the fork's in it is in a 320 x 240 block: the holds
+     (`s_tlock_held`, `s_tlock_open`, `touch_port_take_lock_open`),
+     `s_swallow` and `touch_port_swallow`, and the dark's section whole
+     (`touch_port_finger_now`, `touch_port_wake_gpio`). The settings log
+     line names the SCREEN and SLEEP rows and the title's hold through
+     `SET_TAP_FORK_LOG(r)`, empty on upstream's boards; an upstream change to
+     that line is taken as written and keeps `SET_TAP_FORK_LOG(r)` before
+     its last answer. Upstream's START OVER branch is switched on for these
+     boards by one condition, as in `main.c`.
    - `README.md` - take upstream's text and put the fork's block back under
      the title; `git diff upstream/main -- README.md` shows that block and
      nothing else.
@@ -2084,18 +2134,34 @@ upstream's text but for one block.
      320 x 240 static asserts, at its end, hold the rows that stand on
      `render.h`'s bench, ITS NATURE's head gap, the critter's plate and the
      sword plant's hint.
-   - `common/icons.c` and `common/icons.h` - generated, and upstream's as
-     they come, as `tools/gen_icons.py` is. Never run that script again
-     here: since v0.4.3 upstream's `icons.c` holds art whose PNGs upstream
-     does not ship (the castle's three stages, the octopus), and a run
-     would drop them. Never merge the two by hand either: take upstream's,
-     then run `python3 tools/gen_icons_small.py`, the fork's. It makes the
-     copies with upstream's own generator in a scratch directory and
-     appends them between two marker lines, at the end of `icons.c` and
-     before `icons.h`'s `#endif` - the `ms_*` badges' 24 px copies
+   - `common/icons.c` and `common/icons.h` - generated, and since 0.4.5's
+     sync upstream's byte for byte
+     (`git diff upstream/main -- common/icons.c common/icons.h` prints
+     nothing), so they merge clean: take upstream's, and never merge them by
+     hand. Never run `tools/gen_icons.py` here either: upstream's `icons.c`
+     and `icons.h` are no longer what it writes. Since 0.4.5 `icons.h`
+     carries the page icons' `ICON_PAGED_Q`, which upstream's own
+     `tools/icons_z.py` writes with `icons_z.c` and `icons_pz.c`, and the
+     public tree does not carry that tool; and a run would add an
+     `icon_shop_castle` from the old `assets/icons/shop_castle.png`, which
+     upstream's `icons.c` does not have. (Until 0.4.5 the reason was the
+     castle's three stages and the octopus, whose PNGs upstream did not
+     ship; 0.4.5 ships them.) The fork's copies are files of its own,
+     `common/icons_small.c` and `common/icons_small.h`, which
+     `python3 tools/gen_icons_small.py` writes whole with upstream's own
+     generator, run in a scratch directory: the `ms_*` badges' 24 px copies
      (`icon_ms_<name>_24`) and the half-size copies (`icon_<name>_half`, a
-     2:1 box filter) of the art its `HALVES` table names. A second run
-     changes nothing.
+     2:1 box filter) of the art its `HALVES` table names. Run it after a
+     sync that changes the art they come from (a new or changed `ms_*`
+     badge, or a sprite `HALVES` names); a second run changes nothing. Only
+     `render.c`'s 320 x 240 code includes `icons_small.h`; tankcore's
+     320 x 240 block and the simulator's 320 x 240 world build
+     `icons_small.c` in every icon mode, and the file stops any other build
+     with `#error`.
+   - `.gitignore` - the fork's lines (the 320 x 240 world, its swap build,
+     the P4 and Tab5 worlds, the board build directories): an upstream line
+     appended at the end meets the fork's block there. Keep both, as at
+     0.4.5 (`sim/fishsim-swap`, `firmware/keys`).
    - `docs/DEVICE.md` - upstream's bench log, with a fork section, *The CYD
      right now*, and a CYD note in its first rule. It conflicts where
      upstream edits beside them.
@@ -2112,11 +2178,14 @@ upstream's text but for one block.
      (`pmic_read` and `PMIC_READ_SAID`: no PMIC to read back),
      `link_port_espnow.c` and `link_spike.c` (the ESP-NOW
      callback), `common/tank.c` (the algae pace, the hold-approach, the
-     octopus's starting spot), `common/advanced.c` and `advanced.h` (the
-     BATTERY row, a calibration with no IMU), `common/shelf.h` (the crew's
-     tanks), `common/update.h` (`UPD_CLOSE_W`),
-     `common/llm/advisor_core.c` (the distance bands) and
-     `common/progression.c` (the old CYD saves).
+     octopus's starting spot, and since 0.4.5's sync the seahorse's:
+     `SH_HOLD_TOP`, the first lines of `sh_post_seen` and `sh_leaf_seen`,
+     THE BED'S STACK in `seahorse_depth`), `common/advanced.c` and
+     `advanced.h` (the BATTERY row, a calibration with no IMU),
+     `common/shelf.h` (the crew's tanks), `common/update.h`
+     (`UPD_CLOSE_W`), `common/llm/advisor_core.c` (the distance bands),
+     `common/progression.c` (the old CYD saves) and tankcore's
+     `CMakeLists.txt` (the 320 x 240 block, which builds `icons_small.c`).
 
    Some changes merge cleanly and are still wrong:
    - a new question in `display_port.h` needs its answer in
@@ -2210,11 +2279,17 @@ upstream's text but for one block.
      `common/render.h` asserts them past upstream's `SET_TAP_*` and the big
      screens' `SET_TAP_TO_*` (a tap upstream adds joins that assert, as
      0.4.4's `SET_TAP_SWO_PAGE`, `SET_TAP_SWITCH_OFF` and
-     `SET_TAP_DARK_GLASS`, 30 to 32, did), and
+     `SET_TAP_DARK_GLASS`, 30 to 32, and 0.4.5's `SET_TAP_START_OVER`, 33,
+     did), and
      `common/render.c` below its LIGHTS OUT hits (`SET_HIT_LIGHT_*`, 100)
      and the GRAPHICS page's `GFXP_HIT` (200). Plain numbers, not a second
      enum: GCC's `-Wenum-compare` warns on two enums' constants compared, as
-     the asserts compare them, and ESP-IDF builds with `-Werror=all`;
+     the asserts compare them, and ESP-IDF builds with `-Werror=all`. A tap
+     the assert does not name is unguarded: the platforms test the answers
+     in if-chains, where two equal numbers compile without a word -
+     `firmware/main/main.c` tests START OVER before FLIP - and until START
+     OVER joined, FLIP put on 33 for a run compiled in every world; now all
+     seven stop at the assert;
    - a page these boards never show still compiles there, and its asserts
      hold: the UPDATES page's BACK and the GRAPHICS face's BACK share one
      footprint (the guard after UPDATES reads it from the GRAPHICS face,
@@ -2224,6 +2299,22 @@ upstream's text but for one block.
      `sim/Makefile` leaves `--selftest-wifi3` and `--selftest-updui` out of
      this world's list, and `--selftest-update` leaves out the page's two
      faces here;
+   - a test upstream adds to every world's list for a page these boards
+     never show: 0.4.5's `--selftest-back-press` presses BACK TO TANK on
+     update mode's NO RADIO and NO ANSWER pages, found by scanning the
+     glass for `update_hit`'s answer. The 320 x 240 boards never restart
+     into update mode (`main.c`'s `request_update` returns at once on
+     them), and its pages are not laid out for them: the button row stands
+     at `UPD_BTN_Y` 296, under the 240 px glass, so the scan found nothing
+     and the world's check stopped there. `sim/Makefile` leaves it out
+     beside `--selftest-wifi3` and `--selftest-updui`, and its comment says
+     why. 0.4.5's other tests of update mode needed nothing:
+     `--selftest-updhint` keeps the hint's DNS answers with no page and
+     passes here, `--selftest-update`'s new CANCEL cases pass here outside
+     the fork's branch, and `--selftest-wifi-update`, `--selftest-bigkb` and
+     `--selftest-um-wide` run only in the P4 and Tab5 worlds. Its page
+     options misbehave the same way here (step 4): `--cancel-shot` exits 1,
+     and `--back-press-shot` writes NO RADIO without its button;
    - the frame's byte order: since v0.3.9 tankcore builds every board with
      `PT_FB_SWAP=1` (`common/render.h`), so the frame is already in the
      panel's order and `display_port_spi.c` copies it out of PSRAM without
@@ -2491,6 +2582,96 @@ upstream's text but for one block.
      marked); and `--selftest-touch-port`'s light taps land in open water
      through the stand-in's map, every group passing with
      `PT_TOUCH_GROUPS=1` (64 here: the 1.8's 63 and `xt_hold_port`);
+   - the same kind, from 0.4.5's sync, each moved staging shown to fail with
+     its bug put back for a run. `--selftest-den`'s part I grades the
+     airstone's cut behind every piece, cell by cell, against the stone
+     drawn whole, no stone and the piece's drawn footprint, and two of its
+     stagings failed here, not the cut. The crab roosting in a castle IN
+     FRONT's den, staged at the den's middle, hid all of the stone but one
+     pixel, (160,227), against the staging's floor of 10: here those three
+     cells stand the stone 12 px right, where 25 px of it show beside the
+     crab's right claw at every stage, and the den's middle sees only 5 px
+     of the claw's red, a colour step apart over the stone (the 1.8's 15
+     are one stone pixel and 14 of the crab's red). And the footprint frames
+     draw every bed at growth 0, which still draws a nub: at stage 2 the nub
+     of bed 2's third frond stands over the castle BEHIND's right foot, so
+     the castle's pixel at (222,223), which the cut rightly takes, stands
+     3 px from the rest of the footprint. The footprint is widened by three
+     pixels in those two cells alone, at the wall's edge and on the mound;
+     every other cell keeps the 1.8's two, since every other pixel the cut
+     takes stands within 2 px of the footprint, here as on the 1.8. The
+     Makefile's five den controls fail the same cells in both worlds, 26,
+     15, 5, 4 and 4, every line alike once numbers are masked;
+   - a control upstream stages on the 1.8's glass: 0.4.5's feeding-burst
+     group (`notice_burst` in `sim/selftest_touch.c`) has a control in the
+     pocket worlds' check - the group alone under `PT_BURST_OFF` must fail
+     exactly A B1 C1 D E H I - and here it failed nine, B2 and C2 besides,
+     and the world's check stopped there. The burst works here; the staging
+     did not. Under the control A's first tap closes the card, and its
+     second, meant for the card's middle (160,116), lands on the bare tank
+     19 px from fish 1's starting spot, inside a fish's 38 px tap: fish 1's
+     stats card opened over the surface point (20,13), B1's feeding tap
+     opened the keeper page, and every later case ran under that page. On
+     the 1.8 the card's middle is 47 px from the nearest fish. On a 320 x 240
+     board the group stands the fish where a firm press's cases put them,
+     at 0.85 and 0.8 of the tank, off the card and the surface: the group
+     alone passes 13 of 13, the full run all 65 groups, and the control
+     fails the 1.8's seven lines word for word, alone and in the full run;
+     without the branch it fails nine again. A control upstream runs with
+     `PT_TOUCH_ONLY` stages its group alone, which the full run never does:
+     there a firm press's cases have already moved the fish;
+   - a test that names the worlds it knows and takes every other for the
+     1.8's: 0.4.5's `--selftest-upgrade-044` boots four boards 0.4.4 wrote
+     in the rectangle's world and checks, in the fixtures' own world, the
+     keeper's read line by line (A) and each tank's save byte for byte (B).
+     It took for that world every one that is not the round, the watch, the
+     square or the big screens, this one among them. A rectangle's save
+     loads here laid out in proportion, so A's pieces line differed (the
+     full board's castle at 300 read 198) and B changed 12 to 124 bytes in
+     every tank, each a field the relayout moves. This world is another
+     world there now, by the branch `selftest_upgrade042.c` has (`UP_RECT`
+     0): the reads are checked, the pieces' spots and the bytes not, as on
+     the round board and the square. Its control, `PT_UPG044_CONTROL`, still
+     fails here at A's line 13, as on the 1.8, and with the load's restore
+     of a fish's declined three taken out for a run this world fails at the
+     full board's line 15;
+   - a hold upstream offers the seahorse high on a piece or a plant: the
+     pieces and the plants keep the 1.8's pixels, so on the 240 px glass
+     such a hold can stand at the glass's top. 0.4.5's share took the
+     volcano's far rim (y 28 BEHIND, 36 IN FRONT) and a grown sword plant's
+     leaves (y -4 to 12 full-grown): the crown ran off the glass, and a
+     feeding tap there opened the seahorse's card. `SH_HOLD_TOP` in
+     `common/tank.c`, y 70, keeps every post and sword leaf under the feed
+     zone (*What the port changes*). A post upstream adds wants its coil's
+     y at both depths compared with it: today the rim is the only post
+     above y 70, and every other stands at y 96 or lower.
+     `--selftest-sh-seen` B checks every frame of its tanks for a hold over
+     the feed zone here, and F, this world's alone, runs B's tanks with the
+     sword plant full-grown: 2000 holds and none over it, where with the
+     rule taken out for a run 198 of 2000 were. `--selftest-pop-lanes` makes
+     no trip to the sword plant here - at 0.8 its leaves are over the feed
+     zone, and at 0.6 the volcano stands before every leaf - and passes
+     with 27 trips; its trips from the plant still pop as on the 1.8 with
+     OUT ROUND taken away (`PT_POP_OLD=4`);
+   - a rule that waits for clear water - a box clear of every piece's box
+     (`box_clear_pieces`) or a way out round them (`exit_round`): the
+     pieces' boxes leave 3.4% of the 320 px floor's water clear of every
+     one (39.0% on the 1.8), and no way round the volcano's, so such a rule
+     acts here at the settle or not at all. 0.4.5's share sends the
+     seahorse from blade to post often, and it held its posts in the bed's
+     stack it came with until the 320 x 240 branch in `seahorse_depth`
+     (*What the port changes*). Its stagings moved with it, each shown to
+     catch what it is for. `--selftest-sh-seen` B counts a hold from its
+     second frame here, since the frame it settles in is drawn before its
+     stacks are taken, and allows 2% off the glass against upstream's 1.5%:
+     1.51% of its samples with this world's rules, 6.45% with the stale
+     bed's stack, 17.83% with every post offered (the control). C stages
+     the post's piece alone with the volcano, as `--selftest-sh-trap-more`
+     stages its fish on this floor: on a full floor the seahorse could come
+     out only by popping in at its next hold. With every post offered, and
+     with 0.4.4's share, none of C's 12 tanks lets go; with OUT ROUND taken
+     away for a run 7 of the 12 pop, among them the 5 cells upstream's
+     staging pops on the 1.8;
    - a count pinned per world that this world takes from the `#else`, such
      as `--selftest-stack`'s `want_cells` (1570): compare the cells, not
      only the count (`PT_STACK_LIST=1` in both worlds). At 0.4.4 the
@@ -2513,7 +2694,12 @@ upstream's text but for one block.
      (`reset_pages_port`'s and `--selftest-back-overlap`'s) are built from
      `HB_*` and say `rect` in this world; they are fixed paths under `/tmp`,
      as many of upstream's are, so each run takes a `/tmp` of its own
-     (step 4);
+     (step 4). A scratch save upstream names by no world is the same:
+     0.4.5's `--selftest-sh-seen` keeps two, `sim_shelf_dir()`'s
+     `-shtops.sav` and `-shseen.sav` (`/tmp/pt-shelf-` unless
+     `PT_SHELF_DIR` is set), where 0.4.5's other new ones carry
+     `TANK_W` x `TANK_H` (`--selftest-sh-share`'s), so two worlds' checks in
+     one `/tmp` would share them;
    - a held page's moving boxes (`setup_lab_bands`, `render_evo_boxes`)
      must hold everything the page redraws. On 320 x 240 the lab's stage
      box's foot is `SETUP_ST_BOT + 2`, because a held belly-fin handle's
@@ -2556,6 +2742,24 @@ upstream's text but for one block.
      `CONFIG_HTTPD_MAX_REQ_HDR_LEN` from 1024 to 512 (an HTTP server these
      boards never run), and the rest are names one IDF has and the other
      lacks; every option the defaults files ask for, 5.4.1 knows;
+   - a build switch upstream adds: 0.4.5's three icon switches are CMake
+     cache entries that upstream's `tools/flash*.sh` pass on every `idf.py`
+     line at their defaults (`PT_POCKET_ICONS_PAGED` 0,
+     `PT_BOARD_POCKET_PAGES` 0, `PT_ICONS_PACKED` 1), so that no build
+     directory keeps a stale cache's. Each goes on `tools/build_cyd.sh`'s
+     `SWITCHES`, the Touch-LCD-2's lines and step 6's, at upstream's
+     default. A switch that builds one file in place of another can leave
+     the fork's lines out: `PT_POCKET_ICONS_PAGED` builds
+     `common/icons_pz.c`, packed by upstream's `tools/icons_z.py`, which the
+     public tree does not carry, in place of `icons.c`, and at the merge the
+     copies these boards draw were appended to `icons.c` alone. The CYD
+     configured with it stopped at the link on those 33 icons, while the
+     simulator's paged 320 x 240 world linked anyway, because
+     `selftest_icon_page.c` includes `icons.c` whole as its reference, and
+     passed `--selftest-icon-page`, which checks upstream's 66. The copies
+     are files of their own now, built in every icon mode, and a paged CYD
+     links (*What the port changes*). Build the CYD and the 320 x 240 world
+     with such a switch on, not the simulator alone;
    - a read-back of a chip the 320 x 240 boards lack: upstream's I2C bus
      guard (0.4.3) reads the PMIC at 0x34 after every recovery, and on
      these boards found nobody and logged "the PMIC read FAILED" every
@@ -2573,7 +2777,30 @@ upstream's text but for one block.
      `TOUCH_PORT_HOST` is not defined. The 320 x 240 world's stand-in
      (`HB_320X240`) runs the port's 320 x 240 map - the Touch-LCD-2's way
      up, not the CYD's 180-degree turn - so a new `map_touch` or
-     `cal_point` path needs a look there.
+     `cal_point` path needs a look there;
+   - a line of the fork's outside its 320 x 240 block: it compiles into
+     upstream's worlds and boards, which then build other code than
+     upstream's, though their pages can stay the same, so a compare of
+     pages cannot see it. 0.4.5's sync found such lines in `render.c`
+     (the growth strip's table, the shop pop-up's art place, the SCREEN and
+     SLEEP setters: the pixels were upstream's only because every shop icon
+     is 32 px wide), `sim/main.c` (the grass loop's A/B count, a bed line,
+     the pips bound, the CYD's fixture among upstream's), the touch port
+     (the holds, the dark's section, the log line's rows; upstream's boards
+     warned that `s_tlock_held` was not used), `firmware/main/main.c` (the
+     face-down sleep, `s_sleep_why`, the SCREEN and SLEEP rows) and
+     `icons.c` and `icons.h` (the 33 copies). Since then the fork passes
+     upstream as it is: upstream's files stay untouched where they can be,
+     every line of the fork's that compiled into upstream's worlds or
+     boards sits in a 320 x 240 block, upstream's line in the `#else` where
+     the two differ, and what an upstream file need not hold goes into a
+     file of the fork's own (`icons_small.c`, `saves_320x240`). Two checks
+     hold it at every sync: the assembly sweep of step 5, every simulator
+     unit of upstream's six worlds compiled in both trees, and the firmware
+     objects of step 6, the 1.8's, the round board's, the watch's and the
+     square's `main.c.obj`, `touch_port_ft3168.c.obj` and tankcore's
+     `render.c.obj` and `icons.c.obj` against upstream's own build, code,
+     data and strings.
 
 3. **The licence.** Upstream's `LICENSE`, `NOTICE` and `CONTRIBUTING.md`
    come in as upstream has them and are never edited here. See whether this
@@ -2619,38 +2846,64 @@ upstream's text but for one block.
 4. **The simulator, in all seven worlds:**
 
    ```sh
-   make -C sim check-all PW_SKIP=Q          # the 1.8, the round board, the watch, the square, the P4, the Tab5, then the 320 x 240
-   make -C sim 320X240=1 check PW_SKIP=Q    # one world
+   make -C sim check-all                    # the 1.8, the round board, the watch, the square, the P4, the Tab5, then the 320 x 240
+   make -C sim 320X240=1 check              # one world
    ```
 
-   `PW_SKIP=Q` since 0.4.4: `--selftest-pw`'s leg Q (the 0.4.4 audit's
-   second round: ten waiting fish through the backup page's "as a new tank"
-   copy) runs node on upstream's `site/src/assets/tankbackup.js`, and the
-   public tree has no `site/`. Without the two, Q fails in every world,
-   upstream's own 1.8 too, and each world's check stops at its PW line, so
-   nothing after it runs - the light flip, the seam soak with declines, the
-   controls - and `check-all` never gets past the 1.8. `PW_SKIP=Q` takes Q
-   out of upstream's letters in both PW lines, the pocket worlds' and the
-   big screens', in every world (a variable given on the command line
-   reaches `check-all`'s sub-makes); left empty, each of upstream's six
-   worlds runs upstream's recipe exactly.
+   Since 0.4.5 the simulator draws through SDL3 and has no LVGL (upstream's
+   pull request #17). On Linux it needs pkg-config and SDL3's whole
+   development package, `libsdl3-dev` - Debian trixie's, or Ubuntu's from
+   25.04 as README.md says. The package brings the development files of
+   SDL3's own requirements, and `pkg-config --cflags sdl3` passes their
+   flags on, PipeWire's `-D_REENTRANT` among them: glibc takes it for
+   `_POSIX_C_SOURCE 199506L`, which declares `clock_gettime` and
+   `CLOCK_MONOTONIC` under `-std=c11` for the three files that define no
+   `_DEFAULT_SOURCE` as upstream's others do (`jelly_sim.c`,
+   `selftest_libload.c`, `vicon_bench.c`), as `sdl2-config` gave every file
+   that flag under SDL2. An SDL3 unpacked by hand, with an `sdl3.pc` that
+   names none of those requirements, gives no such flag, and those three
+   files stop compiling, in upstream's tree as in the fork's. With the
+   package both trees build on Linux as they are. All seven worlds build
+   against SDL3 3.2, with 126 warnings in the 1.8's world, 127 in the round
+   board's, the watch's and the square's, 150 in the P4's and the Tab5's
+   and 129 in this one's; the fork adds none to upstream's worlds.
+
+   `PW_SKIP` is gone since 0.4.5's sync. `--selftest-pw`'s leg Q (the 0.4.4
+   audit's second round: ten waiting fish through the backup page's "as a
+   new tank" copy) runs node on upstream's `site/src/assets/tankbackup.js`,
+   and the public tree has no `site/`. At 0.4.4 Q failed in every world for
+   want of it, upstream's own 1.8 too, and stopped each world's check at its
+   PW line, so the fork wrapped the letters of upstream's two PW lines in
+   `$(subst $(PW_SKIP),,...)` and `PW_SKIP=Q` took Q out. Since 0.4.5 Q
+   skips itself where the tree has no `site/` ("pw Q: skipped: no ... in
+   this tree"), both lines are upstream's as upstream has them, and a
+   `PW_SKIP=Q` still given on a command line does nothing.
 
    A pocket world's `check` runs, after its selftests, the grass loop's
    tests again at GRAPHICS LOW and MEDIUM, the variants
    (`--selftest-crab-depth` at LOW, at MEDIUM and with `PT_VIG=off`,
-   `PW_ONLY=ABCDEFNTSWZRQ --selftest-pw` - `ABCDEFNTSWZR` with
-   `PW_SKIP=Q` - and the octopus's tests with `PT_OCTO_ASYNC=1`) and the
-   controls that must fail. The cuts tests' controls are targets of their
-   own: `make -C sim 320X240=1 check-cuts-control check-crit-cuts-control`
-   proves those tests in this world. Two binaries the controls build stay
-   behind in `sim/`, untracked and in no `.gitignore`: since 0.4.4
+   `PW_ONLY=ABCDEFNTSWZRQ --selftest-pw` and the octopus's tests with
+   `PT_OCTO_ASYNC=1`) and the controls that must fail. The cuts tests'
+   controls are targets of their own:
+   `make -C sim 320X240=1 check-cuts-control check-crit-cuts-control` proves
+   those tests in this world. Two binaries the controls build stay behind in
+   `sim/`, untracked and in no `.gitignore`: since 0.4.4
    `check-mix-control`, which `check` runs, leaves `fishsim-mixold`
    (`fishsim-320x240-mixold` in this world), and the cuts controls leave
    `<binary>-cutbreak`; delete them. The golden-hash selftests compare only
    on Apple arm64, so on Linux this world passes them unchecked, and the
-   seam soak is skipped there (*Still open*). At 0.4.4's sync the
-   320 x 240 world passed all 213 of its jobs and the 1.8 all 215, each run
-   job by job, three at a time, in a `/tmp` of its own.
+   seam soak is skipped there (*Still open*). At 0.4.4's sync the 320 x 240
+   world passed all 213 of its jobs and the 1.8 all 215, each run job by
+   job, three at a time, in a `/tmp` of its own. At 0.4.5's sync, job by
+   job, 16 at a time, each job with a `/tmp` of its own and upstream's own
+   PW lines: the 320 x 240 world passed all 236 of its jobs,
+   `--selftest-sh-seen` among them; the 1.8, the round board, the watch and
+   the square all 238; the Tab5 all 197; and the P4 192 of its 194. The P4's
+   two, `--selftest-home-wifi` and `--selftest-wifi-update`, failed with "no
+   offer (page 3, LOOKING FOR NETWORKS)" while 16 jobs ran at once; run
+   alone, each passes three times in three in the fork's tree, and they pass
+   in upstream's own tree too. They depend on the machine's load, as the
+   Tab5's update-mode pages do (step 5).
 
    (From v0.3.5 to v0.3.8 the round world failed `--selftest-tend` on
    Linux, in upstream's own tree too; v0.3.9 widened the two-fish hold's
@@ -2681,7 +2934,9 @@ upstream's text but for one block.
    (`--str-audit`, `--str-visitor`, `--str-fronds`, `--str2-edge`,
    `--str2-pair`, `--str-boot`) are extras; `--sbg-rows` is the big
    screens' alone, and in a pocket world it adds fish past the cap and never
-   ends. Three of upstream's harnesses write theirs
+   ends. At 0.4.5, with those probes, the 320 x 240 world writes 1098 pages
+   and the two thumbnails from 70 runs, and 11 more runs never end here
+   (below). Three of upstream's harnesses write theirs
    with writers of their own that do not undo the swap (`ll_ppm` in
    `sim/selftest_libload.c` for `--libload-shot`, `ppm` in
    `sim/selftest_xtnotice.c` for `--xt-notice-shot`, and
@@ -2692,14 +2947,34 @@ upstream's text but for one block.
    fill their background with a raw RGB565 value, so in the swap build the
    background alone differs. 0.4.4's `vicon_bench.c`, for
    `--selftest-card-golden <shot>`, is a fourth writer that does not undo
-   the swap, outside the set too.) `--linknote-shot`
-   and `--notice-shot` never end in a pocket world, in upstream's tree too,
-   nor do 0.4.4's `--left-shot`, `--smother-shot` and `--switch-off-shot`,
-   which only the big screens dispatch - `--switch-off-shot` only the Tab5,
-   so it never ends in the P4 world either: run them under `timeout` and
-   compare the exit codes (124), not pages. On the P4 and the Tab5,
-   `--fishinfo-shot` and `--urchin-frond-shot` exit 1 after writing their
-   pages, in upstream's tree too.
+   the swap, outside the set too.)
+
+   An option a world does not dispatch runs the simulator's main loop, as
+   if it were run by hand, and never ends: run such options under `timeout`
+   and compare the exit codes (124), not pages. Under SDL3 the main loop
+   needs a video device, and in a sandbox with none it stops at once, exit
+   1, with "SDL video failed: No available video device"; give every page
+   run SDL3's offscreen video driver and its dummy audio driver
+   (`SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy`), and such a run
+   ends at the timeout again, as under SDL2 (a page never depends on the
+   driver: the simulator writes its own frames). In upstream's own tree they
+   are, in the pocket worlds, 0.4.4's five (`--linknote-shot`,
+   `--notice-shot`, `--left-shot`, `--smother-shot`, `--switch-off-shot`)
+   and 0.4.5's six: `--kbmock-shot`, `--railmock-shot` and
+   `--widemock-shot`, which only the big screens dispatch;
+   `--start-hold-shot`, the Tab5's alone; `--updhint-shot`, built only with
+   `PT_UPD_HINT_SHOW`, off in every world; and `--sh-seen-shot`, which
+   takes a mix after its prefix (`<prefix> <mix> [1]`) and is not
+   dispatched with the prefix alone. In the P4 world they are
+   `--switch-off-shot`, `--sh-seen-shot`, `--start-hold-shot` and
+   `--updhint-shot`, and in the Tab5's `--sh-seen-shot` and `--updhint-shot`.
+   The 320 x 240 world's are the pocket worlds' eleven. On the P4 and the
+   Tab5, `--fishinfo-shot` and `--urchin-frond-shot` exit 1 after writing
+   their pages, in upstream's tree too, and on the Tab5 0.4.5's
+   `--start-hold-shot` does after its page. In this world 0.4.5's
+   `--cancel-shot` exits 1 ("cancel-shot: no UPDATE": these boards have no
+   UPDATES button), and `--back-press-shot` draws NO RADIO without its
+   button, so its two pages are one page.
 
    Each run can have a `/tmp` of its own (bubblewrap: `bwrap --dev-bind /
    / --tmpfs /tmp ...`) and `POCKET_TANK_SAVE` pointing at a scratch file;
@@ -2716,11 +2991,13 @@ upstream's text but for one block.
    builds of one tree differed by `-DIRTY` on seven settings pages until
    both ran with the same id. So run, all 1065 files of the 320 x 240
    world match between the two builds at 0.4.4 once the three writers' 17
-   pages are unswapped.
+   pages are unswapped, and all 1100 at 0.4.5, every exit alike over the
+   81 runs.
 
 5. **Upstream's six worlds against upstream's own tree.** Build upstream's
-   simulator in a worktree of `upstream/main` (it needs its own `sim/lvgl`),
-   write every page option of step 4 from `fishsim`, `fishsim-round`,
+   simulator in a worktree of `upstream/main` (since 0.4.5 it needs no
+   LVGL, and with the whole `libsdl3-dev` it builds on Linux as it is: step
+   4), write every page option of step 4 from `fishsim`, `fishsim-round`,
    `fishsim-watch`, `fishsim-square`, `fishsim-p4` and `fishsim-tab5` in
    both trees - the `--big*` options in the P4 and Tab5 worlds alone - and
    compare them with `cmp`, every run's exit code too. Run both trees with
@@ -2733,9 +3010,22 @@ upstream's text but for one block.
    not traced). Any other page that differs is the fork reaching an
    upstream board. At 0.4.4's sync, with one build id, the 1.8 matched
    upstream's tree in all 1048 files and the P4 in all 1099, every exit
-   code alike. The Tab5's update-mode pages (`--bigum-shot`) change
+   code alike. At 0.4.5's sync, with one build id and SDL3's offscreen and
+   dummy drivers (step 4), every file of upstream's six worlds matched
+   upstream's tree byte for byte, and every run's exit: the 1.8's 1086
+   files, the round board's 1070, the watch's 1076 and the square's 1070,
+   from 81 runs each, and the P4's 1165 and the Tab5's 1171, from 89 runs
+   each. The Tab5's update-mode pages (`--bigum-shot`) change
    with the machine's load: run them back to back in both trees, and they
    match.
+
+   On the P4 and the Tab5 keep `-shot` out of every page prefix.
+   `sim/main.c` scans every argument, and one that holds `-shot` without
+   being one of the big screens' own options - a prefix named after its
+   run, such as `<out>/bigset-shot/bigset-shot` - turns the pocket pages on
+   (`render_big_pocket_pages`): the big shots then draw the pocket pages,
+   alike in both trees, and the compare never sees the wide ones. 0.4.5's
+   counts for those two worlds came from prefixes named that way.
 
    Give each run a private `/tmp`, as step 4 does, or run them **one at a
    time**; and each with `POCKET_TANK_SAVE` pointing at a scratch file.
@@ -2748,44 +3038,60 @@ upstream's text but for one block.
    `POCKET_TANK_SAVE` each run writes the sim's own save,
    `~/.cache/pocket-tank/tank.sav`.
 
-   0.4.3's sync compared the code as well: every `common/*.c` and
-   `sim/*.c` compiled to assembly (`-O2 -S`, labels normalised) in
-   upstream's six worlds, the tree just after the merge and its build fixes
-   - whose pages had matched upstream's - against the finished branch
-   (`common/render_big.c` and `render_wide.c` are fragments `render.c`
-   includes, not units of their own). One difference is expected:
-   `sim/main.c`'s P4-only big-shop test has a `BTN` macro whose failure
-   message prints `__LINE__`, so a line the fork adds above it in
-   `sim/main.c` moves two constants in the P4 worlds' code; compiled with
-   `-Wno-builtin-macro-redefined -D__LINE__=0` the two are the same.
-   0.4.4's sync compared every file its fixes touched the same way, against
-   the merge: the same code in upstream's six worlds (and in the P4's 7 inch
-   build for `render.c`), and in the firmware the same disassembly and
-   strings for `i2c_guard.c` and `director.c` in the 1.8's build.
-
-   A compare against the merge cannot see what the fork changed in
-   upstream's worlds before it. Read against upstream's own tree at 0.4.4,
-   two such changes came to light, both older than its merge, and both went
-   back to upstream's: `--selftest-shop`'s order-arrow probe, moved 10 px
-   inside the arrow in every world at v0.3.9's merge (`sim/main.c`; now
+   Compare the code too, against upstream's own tree, not the merge. 0.4.3's
+   and 0.4.4's syncs compared it against the merge - 0.4.3's every
+   `common/*.c` and `sim/*.c` in upstream's six worlds, 0.4.4's the files
+   its fixes touched, and in the firmware `i2c_guard.c` and `director.c` in
+   the 1.8's build - and a compare against the merge cannot see what the
+   fork changed in upstream's worlds before it. Read against upstream's own
+   tree at 0.4.4, two such changes came to light and went back to
+   upstream's: `--selftest-shop`'s order-arrow probe, moved 10 px inside the
+   arrow in every world at v0.3.9's merge (`sim/main.c`; now
    `SETUP_ORD_Y - UI(4)`, upstream's `SETUP_DEPTH_Y + 10` on its boards),
    and the sleep's 20-minute grace with no PMIC (`firmware/main/main.c`,
-   2026-10-08; now the 320 x 240 boards' alone). So the branch's
-   `sim/main.c` differs from the merge's in upstream's six worlds by that
-   probe's y, and the firmware's `main.c` by upstream's grace line.
-   Compare raw where the trees allow it: normalised labels hide a constant
-   that moves to another entry the pool already held, as the probe's y
-   did (130 to 116 on the 1.8), so across trees read each `.LC` reference
-   as the constant it names.
+   2026-10-08; now the 320 x 240 boards' alone). 0.4.5's sync found the rest
+   of them and put each in a 320 x 240 block (step 2's last item).
+
+   The sweep: every simulator unit of upstream's six worlds compiled to
+   assembly (`-O2 -S`) in both trees, each tree from its own `make -n -B`
+   (`common/render_big.c` and `render_wide.c` are fragments `render.c`
+   includes, not units of their own, and `common/icons_small.c` is this
+   world's alone), with `PT_VERSION`, `__LINE__`, `__DATE__` and `__TIME__`
+   fixed (`-Wno-builtin-macro-redefined -D__LINE__=0`, and the two dates the
+   same way). `sim/main.c`'s P4-only big-shop test prints `__LINE__` in its
+   `BTN` macro, `common/progression.c`'s `progression_cap_check` calls carry
+   it below the fork's block in `load_save`, and 0.4.5's
+   `sim/selftest_rtc_judge.c` reads `__DATE__` and `__TIME__`, so any two
+   compiles of it differ. At 0.4.5's sync, of the 570 units, 564 are byte
+   for byte the same, and the other 6, `common/render.c` in each world, are
+   the same code once the labels and the compiler-made switch tables' names
+   (`CSWTCH.n`) are read alike: the fork's `render.c` numbers those two
+   higher. Compare raw where the trees allow it: normalised labels hide a
+   constant that moves to another entry the pool already held, as the
+   order-arrow probe's y did (130 to 116 on the 1.8), so across trees read
+   each `.LC` reference as the constant it names. In the two trees'
+   `make -n` recipes, read each tree's path and the build time
+   (`PT_BUILD_UNIX`) as one.
 
 6. **The eight firmware images build:** `tools/build_cyd.sh` with no port;
    the Touch-LCD-2 with `idf.py` into `build_wst`, as
    *The Waveshare ESP32-S3-Touch-LCD-2* shows;
    the 1.8, the round board, the watch and the square with `idf.py`, each
-   into its own build directory as README.md's
-   [*Run it on real hardware*](README.md#run-it-on-real-hardware) shows -
-   delete those directories first, or at least their `sdkconfig`, since the
-   defaults only fill in what an sdkconfig lacks. Since 0.4.4 these six
+   into its own build directory, with the switches upstream's
+   `tools/flash*.sh` pass on every line (0.4.5's README.md no longer lists
+   the lines):
+
+   ```sh
+   SW="-DPT_I2C_STOCK=0 -DPT_I2C_FAULT=0 -DPT_POCKET_ICONS_PAGED=0 -DPT_BOARD_POCKET_PAGES=0 -DPT_ICONS_PACKED=1"
+   idf.py -B build -D SDKCONFIG=build/sdkconfig $SW build                     # the 1.8
+   idf.py -B build-<board> -D SDKCONFIG=build-<board>/sdkconfig -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.<board>" $SW build
+   ```
+
+   with `<board>` `round`, `watch` or `square`. Delete those directories
+   first, or at least their `sdkconfig`, since the defaults only fill in
+   what an sdkconfig lacks; the switches are CMake cache entries, which a
+   directory keeps from its last configure unless the line says otherwise
+   (*Building and flashing*). Since 0.4.4 these six
    ESP32-S3 images build with ESP-IDF 5.4.1, as upstream's do:
    `firmware/CMakeLists.txt` stops an S3 build on any other IDF unless
    `-DPT_I2C_STOCK=1` asks for a bench control, and a build directory
@@ -2797,10 +3103,11 @@ upstream's text but for one block.
    home tank and the Tab5, on their own target and still on 5.5.5:
 
    ```sh
-   idf.py -B <dir> -D IDF_TARGET=esp32p4 -D SDKCONFIG=<dir>/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.p4" build
+   idf.py -B <dir> -D IDF_TARGET=esp32p4 -D SDKCONFIG=<dir>/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.p4" $SW build
    ```
 
-   (the Tab5's defaults are `"sdkconfig.defaults;sdkconfig.p4;sdkconfig.tab5"`).
+   (`$SW` the five switches above; the Tab5's defaults are
+   `"sdkconfig.defaults;sdkconfig.p4;sdkconfig.tab5"`).
    The two need an ESP-IDF 5.5 later than 5.5.0, which lacks the DSI
    panel's `on_frame_buf_complete` callback and declares no
    `gpio_deep_sleep_hold_en` for the P4 (upstream's own lines); 5.5.5
@@ -2827,10 +3134,37 @@ upstream's text but for one block.
    155,807 bytes used against 160,375 (`.text` 77,715, `.bss` 54,976,
    `.data` 23,116). IRAM is full, 16,383 of 16,384 bytes. Both IDFs print the
    same eight warnings over the CYD's sources, with the same GCC
-   (esp-14.2.0_20241119). Upstream's four S3 builds carry one warning of
-   the fork's, `s_tlock_held` defined but not used: `touch_port_ft3168.c`
-   declares it outside its 320 x 240 block (from before 0.4.4; the code is
-   the same). The two P4 images were not built at 0.4.4's sync.
+   (esp-14.2.0_20241119). Upstream's four S3 builds then carried one
+   warning of the fork's, `s_tlock_held` defined but not used, gone since
+   0.4.5's sync (below). The two P4 images were not built at 0.4.4's sync.
+
+   At 0.4.5, on 5.4.1 with upstream's five switches, the CYD's image is
+   `0x241000` of `0x280000` and its bootloader `0x53c0`; the Touch-LCD-2's
+   is `0x211000`; the 1.8's, the round board's, the watch's and the
+   square's are `0x251000`; and `check_release_image` passes all six. At
+   0.4.4 the CYD's and upstream's four S3 boards' were `0x261000` and the
+   Touch-LCD-2's `0x231000`: 0.4.5 builds ESP-IDF's cold components with
+   `-Os` and drops most components' INFO lines (`firmware/CMakeLists.txt`).
+   The Touch-LCD-2 prints 9 warnings, the 1.8 12, the round board 12, the
+   watch 9 and the square 11 (the CYD's count is not given: its build was
+   incremental), every one upstream's own: `blend_disc` unused
+   (`piranha_spike.c`), `give_button` unused (`render.c`), `tank_randf`
+   discarding const (`tank.c`), `esp_lcd_touch_get_coordinates` deprecated
+   (`touch_port_ft3168.c`), `image_pending_verify` and
+   `woke_from_deep_sleep` unused (`main.c`), `psram_trans_align` and
+   `sram_trans_align` deprecated, on the 1.8 and the round board `fl_copy`
+   unused (`display_port_sh8601.c`), and new with 0.4.5 ESP-IDF's own
+   `vfs.c`, `LOG_LOCAL_LEVEL` redefined. That one comes from 0.4.5's log
+   cut: `firmware/CMakeLists.txt` compiles every component but main,
+   tankcore, llm, log and esp_system with `LOG_LOCAL_LEVEL=ESP_LOG_WARN`,
+   and `vfs.c` defines its own, which still wins in that file. Since 0.4.5's
+   sync `s_tlock_held` warns in none of upstream's builds, and for the 1.8,
+   the round board, the watch and the square `main.c.obj`,
+   `touch_port_ft3168.c.obj` and tankcore's `render.c.obj` and
+   `icons.c.obj` equal upstream's own build's, code, data and strings
+   (step 2's last item). The two P4 images, on 5.5.5 from an export, are
+   both `0x201000` (0.4.4's are `0x251000` and `0x241000`), their
+   bootloaders `0x4ff0` and `0x4d00`, with 25 and 29 warnings.
 
 7. **Back up the CYD's NVS (the tank's save) and its `storage` (MY
    TANKS's shelves, since 0.3.9.3) before flashing it:**
