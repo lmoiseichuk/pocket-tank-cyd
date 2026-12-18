@@ -6856,6 +6856,9 @@ static int switch_off_shot(const char *prefix) {
     printf("switch-off-shot: %s_{settings,ask,cable,lock_hint}.ppm (%dx%d)\n", prefix, TANK_W, TANK_H);
     return 0;
 }
+#endif
+#if PT_SWITCH_OFF || defined(CONFIG_POCKET_TANK_320X240)   /* (this fork) and the 320 x 240 boards' hold (render.c): their page is the
+                                                              pocket one, so the test finds its places there (below) */
 /* --selftest-start-hold (0.4.5, the Tab5): START OVER's way in without a BOOT key - the settings page's SETTINGS title held
    ADV_BOOT_HOLD_S answers SET_TAP_START_OVER once; not a moment sooner, not a tap, not a press that moved off it, not a press
    begun elsewhere (a slider dragged onto it), not under the SWITCH OFF page; a second one needs a new press; the press's lift
@@ -6865,9 +6868,17 @@ static int selftest_start_hold(void) {
     static uint16_t fb[TANK_W * TANK_H];
     int v = 0, r, x, y, tx, ty, n;
     tank_init(&tank, 2024); tank_new_population(&tank);
+#ifdef CONFIG_POCKET_TANK_320X240
+    /* (this fork) a 320 x 240 board's settings page, the pocket one: no SWITCH OFF page, the title where render.c draws it */
+    int bx, by, bw, bh;
+    render_settings_home(); render_settings_cancel();
+    render_frame_begin(); render_settings(&tank, fb, TANK_W, 60, 40);
+    render_settings_title_box(&bx, &by, &bw, &bh); tx = PAGE_X + bx + bw / 2; ty = PAGE_Y + by + bh / 2;
+#else
     render_settings_home(); render_settings_cancel(); render_switch_off_open(false); render_switch_off_power(0);
     render_frame_begin(); render_settings(&tank, fb, TANK_W, 60, 40);
     render_big_settings_where(BIGSET_TITLE, 0, &tx, &ty);
+#endif
     /* held: 0.1 s steps - nothing before 5 s, START OVER at 5 s, once, and nothing at the lift */
     #define HOLD_AT(X_, Y_, SECS_, COUNT_) do { (COUNT_) = 0; render_settings_touch(&tank, (float)(X_), (float)(Y_), true, &v); \
         for (int k_ = 0; k_ < (int)((SECS_) * 10 + 0.5f); k_++) { tank.clock += 0.1f; if (render_settings_touch(&tank, (float)(X_), (float)(Y_), true, &v) == SET_TAP_START_OVER) (COUNT_)++; } } while (0)
@@ -6880,18 +6891,42 @@ static int selftest_start_hold(void) {
     /* a tap on the title: nothing */
     for (int k = 0; k < 20; k++) { render_settings_touch(&tank, (float)tx, (float)ty, true, &v); tank.clock += 0.1f; if (LIFT(tx, ty) == SET_TAP_START_OVER) SH("a tap on the title answered START OVER"); }
     /* the edges of the title band, held: the word's ends count, a finger well off it does not */
+#ifdef CONFIG_POCKET_TANK_320X240
+    /* (this fork) the word's two ends; under the band, BRIGHTNESS's slider; past its right end, the slop's UI(40) */
+    {   const int lx = PAGE_X + bx + 2, rx = PAGE_X + bx + bw - 3, sy = PAGE_Y + SET_SEG_Y(SET_ROW1_Y) + SET_SEG_H / 2, ox = PAGE_X + bx + bw + UI(40) + 4;
+        HOLD_AT(lx, ty + 3, 5.1f, n); LIFT(lx, ty + 3); if (n != 1) SH("the title's left end held: %d", n);
+        HOLD_AT(rx, ty - 3, 5.1f, n); LIFT(rx, ty - 3); if (n != 1) SH("the title's right end held: %d", n);
+        HOLD_AT(tx, sy, 6.0f, n); LIFT(tx, sy); if (n) SH("held on BRIGHTNESS's slider, under the title: START OVER");
+        HOLD_AT(ox, ty, 6.0f, n); LIFT(ox, ty); if (n) SH("held past the title's band, %d px right of the word: START OVER", ox - (PAGE_X + bx + bw)); }
+#else
     HOLD_AT(tx - 80, ty + 6, 5.1f, n); LIFT(tx - 80, ty + 6); if (n != 1) SH("the title's left end held: %d", n);
     HOLD_AT(tx, ty + 70, 6.0f, n); LIFT(tx, ty + 70); if (n) SH("held 70 px under the title (the column headings): START OVER");
     HOLD_AT(tx + 300, ty, 6.0f, n); LIFT(tx + 300, ty); if (n) SH("held 300 px right of the title: START OVER");
+#endif
     /* moved off while held: no hold (a drag across the title) */
     render_settings_touch(&tank, (float)tx, (float)ty, true, &v); n = 0;
     for (int k = 0; k < 60; k++) { tank.clock += 0.1f; n += render_settings_touch(&tank, (float)(tx + (k < 10 ? 3 * k : 30)), (float)ty, true, &v) == SET_TAP_START_OVER; }
     LIFT(tx + 30, ty); if (n) SH("a finger that slid 30 px along the title answered START OVER");
     /* a press begun on the brightness slider, dragged onto the title and held: the slider's, never START OVER */
+#ifdef CONFIG_POCKET_TANK_320X240
+    x = PAGE_X + SET_SPAN_MID; y = PAGE_Y + SET_SEG_Y(SET_ROW1_Y) + SET_SEG_H / 2;   /* (this fork) its middle on the pocket page */
+#else
     render_big_settings_where(BIGSET_BRIGHT, 50, &x, &y);
+#endif
     render_settings_touch(&tank, (float)x, (float)y, true, &v); n = 0;
     for (int k = 0; k < 70; k++) { tank.clock += 0.1f; n += render_settings_touch(&tank, (float)tx, (float)ty, true, &v) == SET_TAP_START_OVER; }
     LIFT(tx, ty); if (n) SH("a slider dragged onto the title and held answered START OVER");
+#ifdef CONFIG_POCKET_TANK_320X240
+    /* (this fork) the page's other face, GRAPHICS, up: its title is GRAPHICS - nothing (no SWITCH OFF page here) */
+    render_gfx_page_show(true);
+    HOLD_AT(tx, ty, 6.0f, n); LIFT(tx, ty); if (n) SH("the title held on the GRAPHICS face answered START OVER");
+    render_gfx_page_show(false);
+    /* the page's own controls as before: LINK, the foot's (no UPDATES on these boards), tapped and held 6 s */
+    { int w, h; render_settings_box(SET_BOX_LINK, &x, &y, &w, &h); x += PAGE_X + w / 2; y += PAGE_Y + h / 2; }
+    tank.clock += 2; render_settings_touch(&tank, (float)x, (float)y, true, &v); r = LIFT(x, y);
+    if (r != SET_TAP_LINK) SH("LINK after the holds: %d", r);
+    HOLD_AT(x, y, 6.0f, n); r = LIFT(x, y); if (n || r != SET_TAP_LINK) SH("LINK held 6 s: START OVER %d, the lift %d", n, r);
+#else
     /* under the SWITCH OFF page: nothing */
     render_switch_off_power(1); render_switch_off_open(true);
     HOLD_AT(tx, ty, 6.0f, n); LIFT(tx, ty); if (n) SH("the title held under the SWITCH OFF page answered START OVER");
@@ -6901,6 +6936,7 @@ static int selftest_start_hold(void) {
     if (r != SET_TAP_UPDATES) SH("UPDATES after the holds: %d", r);
     /* a held finger elsewhere on the page (on UPDATES) 6 s: UPDATES at the lift, as before - never START OVER */
     HOLD_AT(x, y, 6.0f, n); r = LIFT(x, y); if (n || r != SET_TAP_UPDATES) SH("UPDATES held 6 s: START OVER %d, the lift %d", n, r);
+#endif
     /* A TANK LONG AWAKE (the review of tab5-045): t->clock is a double and never restarts while the tank runs (a Tab5 on its
        cable); the hold's stamp must keep its precision - at 25 fps it opens 5 s in, within two frames, and never sooner, from
        12 days to 5 years awake, at several phases of the clock */
@@ -6922,12 +6958,18 @@ static int selftest_start_hold(void) {
         }
         printf("selftest-start-hold: long awake (12 days to 5 years, 16 phases each): the hold opened at %.2f to %.2f s\n", lo, hi);
     }
+#ifdef CONFIG_POCKET_TANK_320X240
+    printf("selftest-start-hold: OK - the SETTINGS title held 5 s answers START OVER once (not at 4.8 s, not a tap, not slid off, not a slider dragged onto it, not on the GRAPHICS face); the lift is nothing; the page's buttons as before\n");
+#else
     printf("selftest-start-hold: OK - the SETTINGS title held 5 s answers START OVER once (not at 4.8 s, not a tap, not slid off, not a slider dragged onto it, not under SWITCH OFF); the lift is nothing; the page's buttons as before\n");
+#endif
     #undef HOLD_AT
     #undef LIFT
     #undef SH
     return 0;
 }
+#endif
+#if PT_SWITCH_OFF
 /* --start-hold-shot <prefix> (0.4.5, the Tab5): the settings page where the hold is, the reset prompt the hold opens over the
    tank (as the board shows it), and its two next pages */
 static int start_hold_shot(const char *prefix) {
@@ -29066,6 +29108,7 @@ int main(int argc, char **argv) {
         if (strcmp(argv[a], "--selftest-r2soak") == 0) return selftest_r2link_soak();
 #ifdef CONFIG_POCKET_TANK_320X240
         if (strcmp(argv[a], "--selftest-advanced") == 0) { const int r = selftest_advanced(); return r ? r : selftest_advanced_no_imu(); }   /* (this fork) and with no IMU */
+        if (strcmp(argv[a], "--selftest-start-hold") == 0) return selftest_start_hold();   /* (this fork) the SETTINGS title's hold (render.c) */
 #endif
         if (strcmp(argv[a], "--selftest-advanced") == 0) return selftest_advanced();
         if (strcmp(argv[a], "--selftest-model") == 0)

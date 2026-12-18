@@ -370,6 +370,11 @@ SELFTESTS += --selftest-den                # THE CASTLE IN THREE STAGES, A SOLID
 ifdef 320X240
 SELFTESTS := $(filter-out --selftest-wifi3 --selftest-updui --selftest-back-press,$(SELFTESTS))
 endif
+# this fork: and it runs 0.4.5's --selftest-start-hold, the Tab5's: on these boards too the SETTINGS title held 5 s opens
+# START OVER? (render.c), since the CYD in its case cannot reach BOOT for the chord
+ifdef 320X240
+SELFTESTS += --selftest-start-hold
+endif
 SELFTESTS_LOW := --selftest-grassloop --selftest-grassloop-through --selftest-grassloop-nomask --selftest-grassloop-shrink --selftest-grasspatch
 ifneq ($(PT_BIG_WORLD),)
 SELFTESTS += --selftest-bgt-pack   # (0.4.5) the packed background pictures unpacked whole, and a failed unpack drawing none

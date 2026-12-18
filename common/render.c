@@ -18341,8 +18341,41 @@ int render_settings_cut(int *value) {
     render_settings_cancel();
     return h;
 }
+#ifdef CONFIG_POCKET_TANK_320X240
+/* (this fork) START OVER ON A 320 X 240 BOARD (render.h, SET_TAP_START_OVER): 0.4.5 gave the Tab5, whose key cannot do the BOOT
+   chord, the SETTINGS title held ADV_BOOT_HOLD_S as its way to the reset prompt (render_big.c). The CYD in its case cannot reach
+   BOOT either, so this settings page takes the same hold by the same rule: a press on the title, the SETTINGS face up, held
+   without moving off it answers SET_TAP_START_OVER once, and the rest of that press is nothing; a finger that leaves its 24 px
+   slop or the title holds no more until it lifts and presses again. The guards and the prompt are upstream's
+   (touch_port_ft3168.c, main.c). The title's band: the word's box and upstream's slop round it through UI() - 40 px either side,
+   12 above - down to where BRIGHTNESS's band begins (a static assert holds the word over it) */
+void render_settings_title_box(int *x, int *y, int *w, int *h) {
+    *w = text_w("SETTINGS", UI_TEXT(3)); *h = 7 * UI_TEXT(3); *x = (PAGE_W - *w) / 2; *y = SET_TITLE_Y;   /* (as render_settings draws it) */
+}
+static bool set_title_hit(float x, float y) {                  /* (frame px, as render_settings_touch's) */
+    int bx, by, bw, bh; render_settings_title_box(&bx, &by, &bw, &bh);
+    x -= PAGE_X; y -= PAGE_Y;
+    return y >= by - UI(12) && y < SET_SEG_Y(SET_ROW1_Y) - SET_BAND_UP && x >= bx - UI(40) && x < bx + bw + UI(40);
+}
+_Static_assert(SET_TITLE_Y + 7 * UI_TEXT(3) <= SET_SEG_Y(SET_ROW1_Y) - SET_BAND_UP, "the SETTINGS title runs into BRIGHTNESS's band");
+static bool s_so_live; static double s_so_t0; static float s_so_px, s_so_py;   /* a press on the title, in hand: when (a double, as
+                                                                 t->clock: tank.h), where */
+#endif
 int render_settings_touch(tank_t *t, float x, float y, bool down, int *value) {
     int r = SET_TAP_NONE; *value = 0;
+#ifdef CONFIG_POCKET_TANK_320X240
+    if (down && !s_set_down) {                                  /* (this fork) a press: on the title (the SETTINGS face), the hold starts */
+        s_so_live = !s_gfxp && set_title_hit(x, y); s_so_t0 = t->clock; s_so_px = x; s_so_py = y;
+    } else if (!down) s_so_live = false;
+    else if (s_so_live) {
+        const float dx = x - s_so_px, dy = y - s_so_py;
+        if (dx * dx + dy * dy >= 24 * 24 || !set_title_hit(x, y)) s_so_live = false;   /* moved off: no hold (lift and press again) */
+        else if (t->clock - s_so_t0 >= ADV_BOOT_HOLD_S) {      /* held: once, and the rest of the press is nothing */
+            s_so_live = false; s_set_hit = SET_TAP_NONE; s_set_down = true;
+            return SET_TAP_START_OVER;
+        }
+    }
+#endif
     if (down && !s_set_down) {                                  /* press */
         s_set_px = x; s_set_py = y;
         s_set_hit = s_set_turn_on && hold_spent_at(&s_set_turn_at, t->clock, t->clock, SET_TURN_WAIT_S)

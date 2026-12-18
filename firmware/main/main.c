@@ -2943,6 +2943,10 @@ static void tank_task(void *arg) {
               ESP_LOGW(TAG, "settings: SWITCH OFF refused - a reading now does not say ON BATTERY (%d mV): the page shows THE CABLE IS IN", battery_port_vbat_mv());
           else if (w == SET_TAP_SWITCH_OFF) tab5_power_off(0, "SWITCH OFF");
           else if (w == SET_TAP_DARK_GLASS) enter_sleep();
+#endif
+#if (PT_SWITCH_OFF && defined(TANK_TAB5_HW)) || CONFIG_POCKET_TANK_320X240   /* (this fork) and a 320x240 board's: in the CYD's case BOOT
+                                                                                cannot be reached for the chord, so its settings title holds
+                                                                                START OVER too (render.c) - upstream's branch as it is */
           /* START OVER ON THE TAB5 (0.4.5): the settings title held 5 s is its BOOT hold + tap - the same prompt and steps (touch port) */
           else if (w == SET_TAP_START_OVER) {                       /* (its guards checked in the port: the padlock, a prompt, ADVANCED, the radio's update) */
               if (touch_port_shelf()) shelf_close();                 /* the chord's order: MY TANKS closes first, and stays shut (TCH-3) */

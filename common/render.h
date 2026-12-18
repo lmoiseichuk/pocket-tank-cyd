@@ -893,6 +893,10 @@ void render_settings_set_imu(bool imu);
  * for deepsleep, which is a build choice only and has none to offer. */
 enum { SET_SLEEP_NEVER = 0, SET_SLEEP_SCREEN = 1, SET_SLEEP_LIGHT = 2 };   /* the row's order, left to right; the firmware stores these numbers */
 void render_settings_set_sleep(int choice);
+/* And START OVER by a hold (0.4.5's for the Tab5, SET_TAP_START_OVER below): on a 320x240 board the settings page's
+ * SETTINGS title held ADV_BOOT_HOLD_S answers it, as the Tab5's does - the CYD in its case cannot reach BOOT for the
+ * chord either. Where the word stands, PAGE coordinates (the tests find the title by it) */
+void render_settings_title_box(int *x, int *y, int *w, int *h);
 /* the settings page's foot buttons and tiles, where they are drawn (PAGE coordinates) */
 enum { SET_BOX_UPDATES = 0, SET_BOX_LINK, SET_BOX_CLOSE,   /* the foot, left to right */
        SET_BOX_TILE,                                       /* ROTATION (the watch: SCREEN) */

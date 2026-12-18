@@ -872,9 +872,11 @@ static bool bare_button_at(const tank_t *t, float x, float y) {
 void touch_port_spend_press(void) { s_press_spent = true; }
 
 /* (this fork) the 320x240 boards' SCREEN and SLEEP rows named in the settings log line below, ahead of its last
-   answer; empty on upstream's boards, whose line is then upstream's as written */
+   answer; empty on upstream's boards, whose line is then upstream's as written. And their START OVER by the title's
+   hold (render.c): on the Tab5 the line leaves it out with the SWITCH OFF answers (30 and up), here the line names it -
+   FLIP and SLEEP, 40 and 41, need the line - and the START OVER branch then says what came of it */
 #if CONFIG_POCKET_TANK_320X240
-#define SET_TAP_FORK_LOG(r) r == SET_TAP_FLIP ? "screen" : r == SET_TAP_SLEEP ? "sleep" :
+#define SET_TAP_FORK_LOG(r) r == SET_TAP_FLIP ? "screen" : r == SET_TAP_SLEEP ? "sleep" : r == SET_TAP_START_OVER ? "the SETTINGS title held" :
 #else
 #define SET_TAP_FORK_LOG(r)
 #endif
@@ -1057,6 +1059,9 @@ void touch_port_poll(tank_t *t) {
         else if (r == SET_TAP_SWO_PAGE) ESP_LOGI(TAG, "settings: the SWITCH OFF page %s (%s)", v ? "up" : "closed: NO", render_switch_off_page() == SWO_PG_ASK ? "on battery: SWITCH OFF?" : "THE CABLE IS IN");
         else if (r == SET_TAP_SWITCH_OFF) { s_set_what = r; s_set_val = 0; ESP_LOGI(TAG, "settings: SWITCH OFF"); }
         else if (r == SET_TAP_DARK_GLASS) { s_set = false; s_set_from_shelf = false; spent_lift_set(&s_back); s_set_what = r; s_set_val = 0; ESP_LOGI(TAG, "settings: DARK GLASS (the cable is in)"); }
+#endif
+#if PT_SWITCH_OFF || CONFIG_POCKET_TANK_320X240        /* (this fork) START OVER's branch on the 320x240 boards too: their settings title holds it
+                                                           (render.c), as the CYD in its case cannot reach BOOT for the chord - the branch as it is */
         else if (r == SET_TAP_START_OVER) {                  /* (0.4.5) the Tab5's way to the reset prompt: the BOOT chord's guards, and the radio
                                                                 chip's update as SWITCH OFF's (the chord itself does not check that one) */
             spent_lift_set(&s_back);

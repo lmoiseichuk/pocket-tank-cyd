@@ -4006,7 +4006,8 @@ static void light_more_port(void) {
     bare();
 }
 
-#if PT_SWITCH_OFF
+#if PT_SWITCH_OFF || HB_320X240     /* (this fork) and the 320 x 240 boards': their settings title holds it too (render.c), the port's
+                                       branch and its guards switched on there as they are - the title found on their page (below) */
 /* START OVER ON THE TAB5 through the real port (0.4.5): the SETTINGS title held 5 s hands SET_TAP_START_OVER to main, which
  * shuts MY TANKS FIRST and then opens the reset prompt (main.c, the BOOT chord's order: so_main below does what it does, with
  * shelf_close's port half). 4.6 s does nothing. Covered guard (touch_port_ft3168.c, the START OVER branch): the radio chip's
@@ -4026,10 +4027,20 @@ static int so_main(void) {                                  /* main.c at SET_TAP
     if (!touch_port_confirm_up()) touch_port_confirm_open();
     return w;
 }
+#if HB_320X240
+static void so_title(int *x, int *y) {                     /* (this fork) the SETTINGS title's middle on a 320 x 240 board's page, frame px */
+    int bx, by, bw, bh; render_settings_title_box(&bx, &by, &bw, &bh);
+    *x = PAGE_X + bx + bw / 2; *y = PAGE_Y + by + bh / 2;
+}
+#endif
 static void start_over_hold(void) {
     int tx, ty, n = 0, u = 0;
+#if HB_320X240
+    so_title(&tx, &ty);                                     /* (this fork) the board's own page is the pocket one */
+#else
     render_big_pocket_pages(false);                         /* (the board's own settings page: main.c gives this suite the pocket one) */
     render_big_settings_where(BIGSET_TITLE, 0, &tx, &ty);
+#endif
     /* the hold: the port hands it to main and opens nothing itself; main's turn: the prompt, settings gone; the lift nothing */
     so_settings();
     press((float)tx, (float)ty, (int)(ADV_BOOT_HOLD_S * 1000) + 300);
@@ -4085,9 +4096,66 @@ static void start_over_hold(void) {
     press((float)tx, (float)ty, (int)(ADV_BOOT_HOLD_S * 1000) + 1000);
     {   int v = 0; if (!touch_port_confirm_up() || render_reset_page() != RESET_PG_CHOOSE || touch_port_take_setting(&v) == SET_TAP_START_OVER) TFAIL("start over: a hold under an open prompt (page %d)", render_reset_page()); else u++; }
     lift(400); so_close_prompt();
+#if !HB_320X240                                             /* (this fork: no big screens' pages in a 320 x 240 world) */
     render_big_pocket_pages(!getenv("PT_WIDE"));           /* (main.c's rule back for the groups after) */
+#endif
     printf("selftest-touch-port: START OVER from the settings title - %d of 12 (held: main told, MY TANKS shut before the prompt, the prompt, settings gone, the lift nothing; short: nothing; the radio's update and the padlock over MY TANKS refused); unreachable, as expected: %d of 3 (the padlock with MY TANKS down, ADVANCED, a prompt up)\n", n, u);
 }
+#if HB_320X240
+/* (this fork) THE TITLE'S HOLD AMONG THE OTHER HOLDS of a 320 x 240 board, through the board's own port. A finger that slides
+   along the title, one that strays out of its slop and comes back, a press begun on BRIGHTNESS's slider and dragged onto the
+   title, and the title held on the GRAPHICS face hand main nothing, however long they are held. On the locked glass the
+   settings page sees no finger: the glass's own hold (5 s still, MY TANKS, whose padlock undoes the lock) asks, and START OVER
+   does not come - one press, one hold. A finger left down after the hold opened the prompt asks nothing more: the prompt
+   keeps its first page, and MY TANKS is not asked for */
+static void start_over_hold_320(void) {
+    int tx, ty, n = 0; float bx, by;
+    const int held = (int)(ADV_BOOT_HOLD_S * 1000) + 1000;
+    so_title(&tx, &ty); touch_port_take_lock_open();
+    /* slid along the title, 3 px a frame to 30 px, then held still */
+    so_settings(); press((float)tx, (float)ty, 200);
+    for (int k = 1; k <= 10; k++) { aim((float)(tx + 3 * k), (float)ty); hold_for(FRAME_MS); }
+    hold_for(held);
+    {   const int w = so_main(); lift(400);
+        if (w == SET_TAP_START_OVER || touch_port_confirm_up()) TFAIL("start over (320x240): a finger slid 30 px along the title asked for it (%d, prompt %d)", w, touch_port_confirm_up()); else n++; }
+    so_close_prompt();
+    /* out of its slop and back to where it landed, then held still */
+    so_settings(); press((float)tx, (float)ty, 400); aim((float)(tx + 30), (float)ty); hold_for(400); aim((float)tx, (float)ty); hold_for(held);
+    {   const int w = so_main(); lift(400);
+        if (w == SET_TAP_START_OVER || touch_port_confirm_up()) TFAIL("start over (320x240): a finger that strayed and came back to its landing point asked for it (%d, prompt %d)", w, touch_port_confirm_up()); else n++; }
+    so_close_prompt();
+    /* begun on BRIGHTNESS's slider, dragged onto the title and held there: the slider's press to its lift */
+    if (!find_hit_read(hit_settings, SET_TAP_BRIGHT, &bx, &by)) TFAIL("start over (320x240): no BRIGHTNESS slider found on the settings page");
+    else {
+        so_settings(); press(bx, by, 400); aim((float)tx, (float)ty); hold_for(held);
+        const int w = so_main(); lift(400); const int w2 = so_main();
+        if (w == SET_TAP_START_OVER || w2 == SET_TAP_START_OVER || touch_port_confirm_up()) TFAIL("start over (320x240): a slider dragged onto the title and held asked for it (%d %d, prompt %d)", w, w2, touch_port_confirm_up()); else n++;
+        so_close_prompt();
+    }
+    /* the GRAPHICS face: its title is GRAPHICS */
+    so_settings(); render_gfx_page_show(true); hold_for(200);
+    press((float)tx, (float)ty, held);
+    {   const int w = so_main(); lift(400);
+        if (w == SET_TAP_START_OVER || touch_port_confirm_up()) TFAIL("start over (320x240): the GRAPHICS face's title held asked for it (%d, prompt %d)", w, touch_port_confirm_up()); else n++; }
+    render_gfx_page_show(false); so_close_prompt();
+    /* the locked glass: its own hold asks for MY TANKS, START OVER never comes */
+    so_settings(); touch_port_set_touch_lock(true);
+    press((float)tx, (float)ty, held);
+    {   const bool asked = touch_port_take_lock_open(); const int w = so_main(); lift(400);
+        if (!asked || w == SET_TAP_START_OVER || touch_port_confirm_up()) TFAIL("start over (320x240): the title held on the locked glass - MY TANKS asked %d, START OVER %d, prompt %d (want MY TANKS alone)", asked, w == SET_TAP_START_OVER, touch_port_confirm_up()); else n++; }
+    touch_port_set_touch_lock(false); touch_port_take_lock_open(); so_close_prompt();
+    /* the hold, then the finger left down: nothing more */
+    so_settings(); press((float)tx, (float)ty, (int)(ADV_BOOT_HOLD_S * 1000) + 300);
+    if (so_main() != SET_TAP_START_OVER || !touch_port_confirm_up()) TFAIL("start over (320x240): the title held did not open the prompt");
+    else {
+        hold_for(held);
+        const int w = so_main(); const bool asked = touch_port_take_lock_open();
+        if (w || asked || render_reset_page() != RESET_PG_CHOOSE || touch_port_confirm_take()) TFAIL("start over (320x240): the finger left down after the prompt opened - setting %d, MY TANKS asked %d, page %d", w, asked, render_reset_page()); else n++;
+    }
+    lift(400); so_close_prompt();
+    printf("selftest-touch-port: START OVER among the other holds (320 x 240) - %d of 6 (slid along the title, strayed and back, a slider dragged onto it, the GRAPHICS face: nothing; the locked glass: MY TANKS asked, never START OVER; the finger left down after the prompt: nothing more)\n", n);
+}
+#endif
 #endif
 int selftest_touch_port(void) {
     g_log = getenv("PT_TOUCH_LOG") != NULL;
@@ -4153,8 +4221,11 @@ int selftest_touch_port(void) {
     TP_GROUP(reveal_touch_port);
     TP_GROUP(light_tap_port);
     TP_GROUP(light_more_port);
-#if PT_SWITCH_OFF
+#if PT_SWITCH_OFF || HB_320X240                            /* (this fork: and the 320 x 240 boards' hold) */
     TP_GROUP(start_over_hold);
+#endif
+#if HB_320X240
+    TP_GROUP(start_over_hold_320);                           /* (this fork) the title's hold beside the glass's own holds */
 #endif
     if (getenv("PT_TOUCH_AUDIT")) audit_probes();
     if (getenv("PT_TOUCH_AUDIT2")) r2_probes();
