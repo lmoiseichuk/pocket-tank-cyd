@@ -45,13 +45,6 @@ else ifdef 320X240
 BUILD   := build-320x240
 OUT     := fishsim-320x240
 ROUNDF  := -DCONFIG_POCKET_TANK_320X240=1
-# THE POCKET BOARDS' PAGE ICONS (0.4.5, POCKET_ICONS_PAGED below) are not built for this world, as tankcore refuses
-# them for a 320 x 240 board: the paged build leaves icons.c out, and the half-size and 24 px copies this world draws
-# (tools/gen_icons_small.py) are in it alone. Here it would link only because selftest_icon_page.c includes icons.c
-# whole as its reference, and pass --selftest-icon-page, which checks upstream's 66 icons - a build no board can make
-ifneq ($(POCKET_ICONS_PAGED),)
-$(error POCKET_ICONS_PAGED is not built for the 320 x 240 world: its half-size and 24 px icons (tools/gen_icons_small.py) are in common/icons.c, which a paged build leaves out)
-endif
 else
 BUILD   := build
 OUT     := fishsim

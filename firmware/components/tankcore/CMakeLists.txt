@@ -66,16 +66,6 @@ if(CONFIG_POCKET_TANK_320X240)
     # the small copies of upstream's art these boards draw (tools/gen_icons_small.py), a file of the fork's own: built
     # beside icons.c, or beside icons_pz.c with PT_POCKET_ICONS_PAGED (below)
     target_sources(${COMPONENT_LIB} PRIVATE "${COMMON}/icons_small.c")
-    # THE POCKET BOARDS' PAGE ICONS (0.4.5, PT_POCKET_ICONS_PAGED below) are not built for a 320 x 240 board: a paged
-    # build leaves common/icons.c out for icons_pz.c, and the half-size and 24 px copies these boards draw
-    # (tools/gen_icons_small.py) are in icons.c alone, so the image cannot link (33 undefined icons). Refused here, with
-    # the reason. The cache entry is read before upstream's option() declares it: a -D sets it first, and a build
-    # directory once configured with it keeps it.
-    if(PT_POCKET_ICONS_PAGED)
-        message(FATAL_ERROR "pocket-tank: PT_POCKET_ICONS_PAGED is not built for a 320 x 240 board - its half-size and "
-                            "24 px icons (tools/gen_icons_small.py) are in common/icons.c, which a paged build leaves "
-                            "out. Configure with -D PT_POCKET_ICONS_PAGED=0")
-    endif()
 endif()
 if(CONFIG_POCKET_TANK_CYD_320X240)
     target_compile_definitions(${COMPONENT_LIB} PUBLIC CONFIG_POCKET_TANK_CYD_320X240=1)

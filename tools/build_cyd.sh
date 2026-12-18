@@ -31,9 +31,9 @@ IDF=${IDF_PATH:-$HOME/.espressif/esp-idf/v5.4.1}
 # as upstream's tools/flash*.sh pass them: the two bench switches (0.4.4) and
 # the three icon switches (0.4.5). They are CMake cache entries, so a build
 # directory once configured as a control, or with the paged icons, would stay
-# one (0.4.4's merge built a CYD on 5.5 with PT_I2C_STOCK=1). A 320 x 240 board
-# refuses PT_POCKET_ICONS_PAGED (tankcore's CMakeLists.txt says why), so a
-# directory that kept it would stop at that refusal; this line turns it off.
+# one (0.4.4's merge built a CYD on 5.5 with PT_I2C_STOCK=1). So the CYD's
+# image is unpaged, as upstream's boards' are, unless PT_POCKET_ICONS_PAGED=1
+# asks for the page icons (off upstream until read on the glass).
 SWITCHES=(-D "PT_I2C_STOCK=${PT_I2C_STOCK:-0}" -D "PT_I2C_FAULT=${PT_I2C_FAULT:-0}"
           -D "PT_POCKET_ICONS_PAGED=${PT_POCKET_ICONS_PAGED:-0}" -D "PT_BOARD_POCKET_PAGES=${PT_BOARD_POCKET_PAGES:-0}"
           -D "PT_ICONS_PACKED=${PT_ICONS_PACKED:-1}")
