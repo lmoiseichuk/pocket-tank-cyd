@@ -62,8 +62,19 @@ reset the chip before anyone read the log.
   deep-sleeps ([CYD.md](../CYD.md), *Sleep*). `-O2` throughout, assertions
   on, log level INFO - what upstream ships; no bring-up instrumentation. The
   model partition is the one flashed 2026-09-29 at the full reset. Its saved
-  data before each flash is in `~/src/dooing/device_backups/pocket-tank-cyd/`
-  (`nvs_before_*`).
+  data before each flash is kept outside the repository (`nvs_before_*`, and
+  `storage_before_*` since MY TANKS), as [CYD.md](../CYD.md) step 7 of
+  *Syncing with upstream* says.
+- **The test CYD, 2026-12-17:** a second ES3C28P, with a QMI8658C mounted as
+  the MPU-6050, is the board each sync is flashed to and looked at first.
+  It runs v0.4.5 alpha, build `c6708350a62b` - upstream's v0.4.5 merged into
+  main with the 320 x 240 boards' fixes, on ESP-IDF 5.4.1 - flashed whole
+  over the tank saved by v0.4.4, which loaded unchanged (two fish), with its
+  NVS and `storage` backed up first. A clean boot, 15 to 16.5 fps once the
+  grass loop is baked, the advisor's model at 12 to 13 tokens a second.
+  **Not yet:** LM's look at the glass - the SETTINGS title's hold to START
+  OVER? and its guards, the other holds, a feeding burst under a notice,
+  the seahorse on the 320 px floor.
 - **IMU:** an MPU-6050 (GY-521-style) on the I2C socket, SDA IO16 / SCL IO15,
   0x68, **held flat against the back, pins toward the top edge** - not yet
   soldered. Both `POCKET_TANK_IMU_QMI8658` and `_MPU6050` are on; the
