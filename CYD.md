@@ -49,16 +49,18 @@ Against upstream's main (`git log upstream/main..main`):
   The model's distance bands scale with the tank's width, and the algae
   films the glass at the 1.8's pace per cell (*What the port changes*).
 - **The simulator's 320 x 240 world.** `make -C sim 320X240=1` builds
-  `fishsim-320x240`, and `make -C sim check-all PW_SKIP=Q` runs the
-  selftests in all seven worlds, upstream's six and this one (`PW_SKIP=Q`
-  leaves out the one leg that needs upstream's website and node: step 4 of
-  *Syncing with upstream*).
-- **MY TANKS without BOOT.** Upstream's shelves of tanks (0.3.9.3) open
-  with BOOT pressed twice or, since 0.4, the milestones page's MY TANKS.
-  On a 320 x 240 board a single BOOT press waits 0.4 s for a second before
-  it sleeps, a finger held still for 5 s on a touch-locked glass opens MY
-  TANKS, whose padlock undoes the lock, and one held still 5 s in the
-  bottom-left corner of an experimental tank opens it too (*MY TANKS*).
+  `fishsim-320x240`, and `make -C sim check-all` runs the selftests in all
+  seven worlds, upstream's six and this one (step 4 of *Syncing with
+  upstream*).
+- **MY TANKS and START OVER without BOOT.** Upstream's shelves of tanks
+  (0.3.9.3) open with BOOT pressed twice or, since 0.4, the milestones
+  page's MY TANKS. On a 320 x 240 board a single BOOT press waits 0.4 s for
+  a second before it sleeps, a finger held still for 5 s on a touch-locked
+  glass opens MY TANKS, whose padlock undoes the lock, and one held still
+  5 s in the bottom-left corner of an experimental tank opens it too (*MY
+  TANKS*). Since 0.4.5's sync the settings page's SETTINGS title, held
+  still for 5 s, opens *START OVER?*, as upstream's Tab5 does (*Starting
+  over*).
 - **A second 320 x 240 board.** `CONFIG_POCKET_TANK_WST_320X240` builds the
   same tank for the Waveshare ESP32-S3-Touch-LCD-2, contributed by adampog
   (*The Waveshare ESP32-S3-Touch-LCD-2*). Both boards select
@@ -69,9 +71,13 @@ What reaches upstream's boards: the IMU code split into one driver per chip
 (`imu_port.c`, `imu_qmi8658.c`, `imu_mpu6050.c`), the sleep-mode choice in
 Kconfig (deepsleep, their default, which is upstream's behaviour), the
 touch hooks, and the tank link's ESP-NOW send callback in ESP-IDF 5.5's
-form beside upstream's 5.4 one. Their simulator pages are byte for byte
-upstream's when both trees are built with one build id (step 5 of
-*Syncing with upstream*); their firmware builds, and has been read against
+form beside upstream's 5.4 one. Since 0.4.5's sync upstream's six
+simulator worlds compile to upstream's own code, and the 1.8's, the round
+board's, the watch's and the square's `main.c`, touch port, `render.c` and
+`icons.c` objects are upstream's own build's: the fork's lines there stand
+in 320 x 240 blocks (steps 2, 5 and 6 of *Syncing with upstream*). Their
+simulator pages are byte for byte upstream's when both trees are built
+with one build id; their firmware builds, and has been read against
 upstream's, not run on one of those boards.
 
 ## Licence
@@ -209,7 +215,10 @@ follows is how to reach each thing on this board, and where it differs.
 - **UPGRADES** opens the shop, which shows your balance; **SETTINGS** the
   settings page; **MY TANKS** the shelves of tanks (*MY TANKS*), whose CLOSE
   goes back to the tank; **VISITORS** the fish you collected from tanks
-  linked to yours (README.md's *The living tank*, under *Visitors*).
+  linked to yours (upstream's tank link: README.md's
+  [*The living tank*](README.md#the-living-tank) says it in a line, and
+  [docs/tank-link-0.4.md](docs/tank-link-0.4.md#visiting) how a visit
+  works).
 - **CLOSE** on the settings page or the shop goes back to the milestones
   page; CLOSE on the milestones page goes back to the tank.
 
@@ -415,12 +424,15 @@ only when the show finds no memory (*What the port changes*).
 | SLEEP | NEVER / SCREEN / LIGHT | under the tiles: what every way into sleep does, on every 320 x 240 board. NEVER ignores it, SCREEN darkens the glass with the chip awake, LIGHT darkens it and light-sleeps. LIGHT is the factory default; a choice is kept in NVS and applies from the next sleep (*Sleeping and waking*) |
 
 At the foot: the release over the build id, small and dim, on two lines
-cut short of LINK ("V0.4.4 ALPHA" over "BUILD" and the build id, whose tail
+cut short of LINK ("V0.4.5 ALPHA" over "BUILD" and the build id, whose tail
 gives way), then LINK and CLOSE on the last two of the milestones foot's
-squares. LINK opens link mode, upstream's tank link (README.md's *The
-living tank*, under *Tanks side by side*), which has never run on a
-320 x 240 board (*Still open*). There is no UPDATES button, and MY TANKS
-is on the milestones page's foot.
+squares. LINK opens link mode, upstream's tank link: two tanks side by
+side, whose fish visit each other (README.md's *The living tank* in a
+line, [docs/tank-link-0.4.md](docs/tank-link-0.4.md) for the design). It
+has never run on a 320 x 240 board (*Still open*). There is no UPDATES
+button, and MY TANKS is on the milestones page's foot. The page's
+SETTINGS title, held still for 5 s, opens *START OVER?* (*Starting
+over*).
 
 ### The ADVANCED page
 
@@ -506,6 +518,7 @@ On the glass, with no tool in hand:
 | a swipe along the milestones page's TANK row | the next page of the tank's badges, when it has more than one |
 | a finger held still 5 s on a touch-locked glass | MY TANKS, whose padlock undoes the lock (*MY TANKS*) |
 | a finger held still 5 s in the bottom-left corner of an experimental tank | MY TANKS (*MY TANKS*) |
+| a finger held still 5 s on the settings page's SETTINGS title | *START OVER?* (*Starting over*) |
 
 The movement gestures need an IMU. The CYD has none on the board: a
 QMI8658 or an MPU-6050 breakout on its I2C socket (VCC 3V3, GND, SDA IO16,
@@ -530,8 +543,11 @@ How each gesture is told apart: *Gestures* under *The IMU*.
 
 ### Starting over
 
-Hold BOOT for five seconds, then, still holding it, tap the glass:
-*START OVER?* comes up over the water (0.4.2) with two choices and BACK.
+Open the settings page and hold a finger still on its SETTINGS title for
+five seconds (0.4.5's sync), or hold BOOT for five seconds and then, still
+holding it, tap the glass: *START OVER?* comes up over the water (0.4.2)
+with two choices and BACK. The title's hold is the way in the board's
+case, where BOOT cannot be reached.
 
 - **RESET THIS TANK** is the reset as it always was: its page, *RESET THIS
   TANK?*, asks NO or YES, and YES wipes the save, and two new fry take the
@@ -554,6 +570,17 @@ pellets, on a fish it opens its card - and letting go of BOOT then puts the
 tank to sleep, as a short press does. A finger already on the glass when
 the five seconds are up does not count: lift it and tap again.
 
+The title's hold is upstream's, made for the Tab5, whose key cannot do the
+BOOT chord, and it keeps the chord's guards and order: MY TANKS, open
+under the settings page, shuts first, and the padlock, a prompt already up
+and the ADVANCED page refuse it. Only a finger that stays still on the
+title counts. One that strays 24 px from where it landed or slides off the
+title, a press begun on a slider and dragged onto it, and the GRAPHICS
+face's title hold nothing; the hold answers once a press, and a finger
+left down after the prompt opens asks nothing more. On a touch-locked
+glass a held finger opens MY TANKS, the lock's own 5 s hold, and
+*START OVER?* never comes.
+
 RESET THIS TANK's YES erases the tank on the glass alone (since 0.3.9.3:
 its save and the director's parked copy, `tank/save` and `tank/bk`, and
 since 0.4 the visitor collection and the other books kept beside them;
@@ -562,10 +589,11 @@ the shelf stay, as its page says, and so do BRIGHTNESS, VOLUME, GRAPHICS,
 SCREEN, SLEEP, the touch lock and a touch kept on the ADVANCED page.
 LIGHTS OUT and the ROTATION lock live in the save, but the reset carries
 them to the new tank as a SWAP IN does; AUTO FEED is the tank's own and
-goes back to ON. The chord does nothing while the touch is locked.
+goes back to ON. Neither the chord nor the title's hold does anything
+while the touch is locked.
 
-BOOT cannot be reached in the board's case: take it out, or erase the save
-over the cable, which keeps the app and the model (*Recovering a board*).
+When nothing on the glass answers, erasing the save over the cable, which
+keeps the app and the model, is the last resort (*Recovering a board*).
 
 ### What the CYD does not have
 
@@ -630,9 +658,10 @@ tools/build_cyd.sh <port> --model                      # the first time: the app
 tools/build_cyd.sh <port>                              # after that: the app
 ```
 
-The first boot after the first flash opens the first-run setup, the
-welcome and the names for the two fry, as README.md's
-[*The living tank*](README.md#the-living-tank) describes under *First run*.
+The first boot after the first flash opens the first-run setup: the
+welcome, and the two fry that you design and name (README.md's
+[*The living tank*](README.md#the-living-tank) in a line, and the manual
+it links in full).
 
 The script uses its own build directory (`firmware/build_cyd`) and its own
 sdkconfig - `sdkconfig.defaults` with `sdkconfig.defaults.cyd` on top - so
@@ -651,16 +680,24 @@ after a configure the build refused. Not the cache's `esp-idf_SOURCE_DIR`,
 which every configure rewrites: one reconfigure by 5.4.1 made it name 5.4.1
 in a directory 5.5 had made.
 
-The script passes upstream's two bench switches on every `idf.py` line, as
-upstream's `tools/flash*.sh` do, 0 unless set in the environment: they are
-CMake cache entries, and a directory once configured as a control would
-otherwise stay one. `PT_I2C_STOCK=1 tools/build_cyd.sh` builds a bench
-control with the IDF's stock I2C driver - its boot log says STOCK I2C
-DRIVER, and it is never an image to keep - and `PT_I2C_FAULT=1` adds the
-director's `i2cfault`. When the build refuses an IDF the script says why,
-in `firmware/CMakeLists.txt`'s words (`pocket-tank: i2c-s3/esp_driver_i2c
-is ESP-IDF 5.4.1's driver; this is 5.5.0`), then BUILD FAILED and the IDF
-it used.
+The script passes upstream's five switches on every `idf.py` line, as
+upstream's `tools/flash*.sh` do, each at upstream's default unless set in
+the environment: the two bench switches at 0 (`PT_I2C_STOCK`,
+`PT_I2C_FAULT`) and, since 0.4.5, the three icon switches
+(`PT_POCKET_ICONS_PAGED` 0, `PT_BOARD_POCKET_PAGES` 0, `PT_ICONS_PACKED`
+1). They are CMake cache entries, and a directory once configured as a
+control, or with the page icons, would otherwise stay one.
+`PT_I2C_STOCK=1 tools/build_cyd.sh` builds a bench control with the IDF's
+stock I2C driver - its boot log says STOCK I2C DRIVER, and it is never an
+image to keep - `PT_I2C_FAULT=1` adds the director's `i2cfault`, and
+`PT_POCKET_ICONS_PAGED=1` builds the page icons, not yet read on the glass
+(*What the port changes*). The build's own messages begin `pocket-tank: `
+(`firmware/CMakeLists.txt`'s and tankcore's), and the script shows them:
+since 0.4.5 every build's list of the ESP-IDF components compiled for
+size (`pocket-tank: built for size on this pocket image: ...`), a
+control's or a paged build's warning, and an IDF refused, in the file's
+words (`pocket-tank: i2c-s3/esp_driver_i2c is ESP-IDF 5.4.1's driver;
+this is 5.5.0`), followed by BUILD FAILED and the IDF it used.
 
 Every build is signed, as upstream's are, with
 `firmware/keys/ota_signing_key.pem` (never committed; `firmware/keys/` is
@@ -781,19 +818,24 @@ at 320 x 240, for previews and the selftests:
 
 ```sh
 make -C sim 320X240=1                       # builds sim/fishsim-320x240
-make -C sim 320X240=1 check PW_SKIP=Q       # its selftests (PW_SKIP=Q: step 4 of Syncing with upstream)
+make -C sim 320X240=1 check                 # its selftests (step 4 of Syncing with upstream)
 ```
 
-README.md's [*Try it: PC simulator*](README.md#try-it-pc-simulator) has the
-rest: what it needs, the keys and the flags.
+Since upstream's 0.4.5 the simulator draws through SDL3 and has no LVGL:
+it needs SDL3 and pkg-config, as README.md's
+[*Try it: PC simulator*](README.md#try-it-pc-simulator) says - on Linux the
+whole `libsdl3-dev` package, not SDL3 unpacked by hand (step 4 of *Syncing
+with upstream* says why). [sim/README.md](sim/README.md) has the keys, the
+flags and the selftests.
 
 Since upstream's 0.4.1 the simulator also builds the firmware's own touch
 port, `firmware/main/touch_port_ft3168.c`, on the host
-(`--selftest-touch-port`), the 5 s holds of *MY TANKS* among what it
-checks. This world builds neither board's own symbol, so the port takes the
-Touch-LCD-2's way up there, not the CYD's 180-degree turn. The UPDATES
-page's two faces are left out of this world's selftests, as its boards
-never show them.
+(`--selftest-touch-port`), the 5 s holds of *MY TANKS* and the SETTINGS
+title's hold of *Starting over* among what it checks. This world builds
+neither board's own symbol, so the port takes the Touch-LCD-2's way up
+there, not the CYD's 180-degree turn. The UPDATES page's two faces and,
+since 0.4.5, update mode's BACK TO TANK (`--selftest-back-press`) are left
+out of this world's selftests, as its boards never show them.
 
 ## The board, against the Waveshare AMOLED
 
@@ -897,13 +939,34 @@ room neither for the milestones page's 32 px badges nor for the icon feet's
 `tools/gen_icons_small.py`, the fork's, box-filters the `ms_*` badges to
 24 px and the feet's, the shop tabs' and the fish card's button sprites (32
 to 36 px) to half their size, the one clean step down for pixel art, and
-appends the copies to upstream's generated `common/icons.c` and
-`common/icons.h`. `badge_art()` and `foot_art()` in `common/render.c` swap
-them in on a 320 x 240 board; a tall tank never references them, and the
-linker drops them. The travel bowl is drawn from code, not from a PNG, so
-the script has nothing to copy: `bowl_icon_half` halves it as it draws,
-with the same filter and `bowl_icon`'s colours. How the copies are made
-again at a sync: step 2 of *Syncing with upstream*.
+writes the copies to `common/icons_small.c` and `common/icons_small.h`,
+files of the fork's own beside upstream's generated `common/icons.c` and
+`common/icons.h`, which stay upstream's byte for byte (since 0.4.5's sync;
+until then the copies were appended to those two, and every world compiled
+them). `badge_art()` and `foot_art()` in `common/render.c` swap them in on
+a 320 x 240 board, the only build that compiles them: tankcore's 320 x 240
+block and the simulator's 320 x 240 world build `icons_small.c`, which
+stops any other build with `#error`. The travel bowl is drawn from code,
+not from a PNG, so the script has nothing to copy: `bowl_icon_half` halves
+it as it draws, with the same filter and `bowl_icon`'s colours. How the
+copies are made again at a sync: step 2 of *Syncing with upstream*.
+
+**The pocket boards' page icons build here, and are off** (0.4.5's sync).
+Upstream's 0.4.5 can keep the page icons of its pocket boards packed in
+flash and unpack them into PSRAM while a page that draws them is up:
+tankcore's `PT_POCKET_ICONS_PAGED`, the simulator's `POCKET_ICONS_PAGED=1`,
+which build `common/icons_pz.c` in place of `icons.c`. Upstream leaves it
+off until it has been read on the glass. The copies these boards draw are in
+`icons_small.c`, built in every icon mode, so a 320 x 240 build takes the
+switch as upstream's boards do: `PT_POCKET_ICONS_PAGED=1 tools/build_cyd.sh`
+builds a paged CYD image - its `.flash.rodata` 29184 bytes shorter,
+`.flash.text` 996 longer and PSRAM's `.bss` 8816 longer, the two images
+`0x241000` once padded and signed - and the paged 320 x 240 world
+(`make 320X240=1 POCKET_ICONS_PAGED=1`, with a `BUILD` and an `OUT` of its
+own, since make does not notice the changed flags) passes
+`--selftest-icon-page`, 39 page icons and 72568 bytes held while a page is
+up, and writes the plain world's pages byte for byte. `tools/build_cyd.sh`
+alone builds the unpaged image, as upstream's boards ship (*Still open*).
 
 Every page of the AMOLED build renders pixel-for-pixel as it did before the
 port: the sim's `--snapshot` set (69 pages) was compared before and after.
@@ -1104,11 +1167,74 @@ a night frame (36 to 51 us), and with the pumpkin lit too a frame goes
 from 56 to 70 us and a scene bake from 1.1 to 1.9 ms, the 1.8's in
 proportion.
 
+**The seahorse shows on its posts, and keeps under the glass's top**
+(0.4.5's sync, `common/tank.c`). 0.4.5's share sends the seahorse from the
+grass to the pieces often, and takes each piece at its best-scored post.
+The pieces keep the 1.8's boxes, which on the 320 px floor cover it from
+x 26 to 293, the volcano's up to y 16: with the castle, the coral, the reef
+cluster, the volcano and the tree at their own spots, the seahorse's box is
+clear of every one over 3.4% of this water, against 39.0% on the 1.8, and
+OUT ROUND finds no way round with the volcano in. Three rules are these
+boards' own, upstream's lines in the `#else`:
+
+- **Settled on a post, it leaves a bed's stack.** Its stacks change where
+  its box is clear of every piece's, or as it settles - on a frond it takes
+  that bed's stack at once, on a post that piece's - but it dropped a bed's
+  stack only in clear water. So a seahorse that left a blade for a post
+  kept that bed's stack onto it, and `render.c`'s `sh_stack` draws a bed's
+  stack before a piece's: it sat under every piece IN FRONT of that bed,
+  the one it holds among them (`--selftest-sh-seen` B: off the glass 6.45%
+  of the time, one spell 520 s). Settled on a post, it now leaves a bed's
+  stack at once, as it takes the piece's (`seahorse_depth`).
+- **The volcano's far rim is not offered.** The volcano keeps its pixels,
+  so the rim's post, `fy - 196`, stands at y 28 BEHIND and 36 IN FRONT.
+  Coiled there, the seahorse's crown ran off the glass's top, and its tap
+  circle, 26 px round the point 18 px over the coil, covered part of the
+  feed zone's 26 rows: `touch_port_ft3168.c` asks the critters before
+  `tank_touch_tap` feeds, so a feeding tap there opened its card and
+  dropped no pellet. `SH_HOLD_TOP`, y 70, is the highest coil a hold may
+  have on this glass - the tap circle under the feed zone, the sprite whole
+  on the glass - and `sh_post_seen` offers no post above it; a seahorse the
+  director sets on one lets go. On this glass that is the rim alone: every
+  other post of every piece, at both depths, stands at y 96 or lower. The
+  rim stays in `sh_posts`, whose order tests read, and the volcano's share
+  goes to its shoulder and the cave's crown.
+- **It holds no sword leaf gripped above y 70.** The sword plant keeps the
+  1.8's leaf pixels: full-grown, its four leaves are gripped at y 5, 12, -4
+  and 10 (74 at growth 0.6, 26 at 0.8). 0.4.5's share counts the leaves as
+  a piece of their own, and with the plant full-grown took them 3.17 times
+  an hour, 8.1% of the time, every hold with the crown over the glass's top
+  and the tap circle over the feed zone. `sh_leaf_seen` offers no sword
+  leaf gripped above `SH_HOLD_TOP`, and `sh_hold_ok` lets go of one the
+  plant grows past it. The seagrass blades stay as upstream has them
+  (*Still open*).
+
+Under 0.4.4's share the seahorse took neither the rim nor a leaf. The price
+of the first rule is a pop-in as it settles (*Still open*).
+
 **BOOT's single press waits 0.4 s** on a 320 x 240 board. Upstream's two
 presses for MY TANKS (0.3.9.3) cost nothing on its boards, where BOOT alone
 does nothing; here BOOT alone is the sleep key, so a single press sleeps only
 once the window for a second has passed (`s_btn_sleep_due`, `main.c`), and
 one held longer than the window sleeps at its release, as before.
+
+**START OVER from the SETTINGS title** (0.4.5's sync). Upstream's 0.4.5
+gave the Tab5, whose key cannot do the BOOT chord, a way to the reset
+prompt without one: its SETTINGS title held `ADV_BOOT_HOLD_S`, 5 s,
+answers `SET_TAP_START_OVER`, and `main.c` and the touch port take it with
+the chord's guards and order - MY TANKS shut first, the padlock, a prompt
+already up, ADVANCED and the radio chip's update refusing it. A CYD in its
+case cannot reach BOOT either, so until then START OVER needed the cable.
+The 320 x 240 boards take the same hold, but their settings page is the
+pocket one, not the big screens' `render_big.c` that holds the Tab5's, so
+`render_settings_touch` holds the title in a 320 x 240 block: a press on
+the title, the SETTINGS face up, held without leaving its 24 px slop or
+the title's band answers START OVER once, and the rest of that press is
+nothing. The band is the word's box with upstream's slop round it through
+`UI()`, down to where BRIGHTNESS's band begins, and a static assert keeps
+the word over it. Upstream's START OVER branches in `main.c` and the touch
+port are switched on for these boards as they are, each `#if` gaining
+`CONFIG_POCKET_TANK_320X240`, and the settings log line names the hold.
 
 **The grass loop runs on the CYD as on upstream's boards** (0.3.9.6, which
 turned it back on after 0.3.9.5 parked it; nothing in it is the fork's). The
@@ -1164,7 +1290,9 @@ again, draw the grass live. On a 320 x 240 board:
   0.3.9.6. It is the grass's own - not the castle's, the sword plant's or
   the seahorse's: each taken out of the staging, it stays - and what draws
   it apart is not found. `--selftest-grassloop` allows four such pixels a
-  frame on this world (`GL_CYD_NEAR`) and nothing else.
+  frame on this world (`GL_CYD_NEAR`) and nothing else. The count that
+  allows them, `gl_ab_diff`, is this world's alone since 0.4.5's sync:
+  upstream's worlds count every differing pixel in upstream's own loops.
 
 **The boot show** comes back with the loop: the tank built up piece by piece
 on every start by day - FILLING THE TANK, the water rising, after a SWAP IN;
@@ -1214,7 +1342,12 @@ sleep on the chip's own RTC timer, so with no chip answering, a plausible
 system time is kept and a power-on is seeded from the save's stamp, or
 from the build time if that is later. A night in deep sleep is lived
 through at the wake, as on the AMOLED; without this the re-seed put the
-clock behind the save's stamp and the sleep counted as nothing.
+clock behind the save's stamp and the sleep counted as nothing. Since
+upstream's 0.4.5 the build time is the configure's own UTC second
+(`PT_BUILD_UNIX`, from tankcore's `CMakeLists.txt`, `rtcj_build_unix` in
+`common/rtc_judge.h`); until then it was the build machine's local time
+read as UTC, off by the machine's time zone. `tools/build_cyd.sh`
+reconfigures at every build, so the stamp is the build's.
 
 **Touch:** the FT5x06 driver with the reset on GPIO18. On the bench the panel
 reads turned 180 degrees from the picture, and the AMOLED's 10 px
@@ -1233,7 +1366,9 @@ still held". Nothing decides by that read - automatic recoveries ignore it,
 the back-off and the refusals go by the lines, and the black box keeps only
 counts - so no other chip is read in its place. Upstream's boards compile
 `i2c_guard.c` and `director.c` to the same code as upstream's. The guard's
-rule is upstream's, numbers and all (*Still open*).
+rule is upstream's, numbers and all, and since 0.4.5 its last clear, the
+touch chip's reset, is the watch's alone: the 320 x 240 boards keep 0.4.4's
+recovery and boot clear (*Still open*).
 
 ## Measured (2026-09-26, the first board)
 
@@ -1504,7 +1639,18 @@ there needs the IMU's INT line wired (below).
   this at about 3 ms more awake a second; what the dark draws is unmeasured
   either way. `CONFIG_PM_SLP_IRAM_OPT=y` in `sdkconfig.defaults.cyd` and
   `.wst` would put it back for about 2.1 KB of internal RAM, of the 4.5 KB
-  5.4.1 frees against 5.5. Undecided.
+  5.4.1 frees against 5.5; and 0.4.5 freed about 9.5 KB more of the CYD's
+  internal RAM against 0.4.4. Undecided.
+- **Upstream's list of ESP-IDF components built for size** (0.4.5).
+  `firmware/CMakeLists.txt` compiles the ESP-IDF parts that never run while
+  a frame is drawn with `-Os` on every pocket image, the CYD's and the
+  Touch-LCD-2's among them - the console's UART and USB, the LED dimmer,
+  the boot and update support, NVS, the event loop, power management and
+  what only the updates and the Wi-Fi run - and asks for it to be measured
+  on a board: frames lost and the frame rate, two tanks linked. The CYD has
+  never run the tank link; its frame rate on the glass, 0.4.5's image
+  against 0.4.4's in the log's display lines, settles whether the list
+  costs it anything.
 - **Nothing takes the tank back into the dark.** There is no idle timeout:
   a wake that nobody meant - a bump that read as a pick-up - leaves it lit
   until it is laid face down. If that happens in the case, a timeout back
@@ -1542,7 +1688,11 @@ there needs the IMU's INT line wired (below).
   round a cue): if the FT6336 timed out over and over with the lines free,
   those reads would count as rests and the failures-in-a-row recovery would
   never run. Not seen; a held line still recovers. Whether the CYD wants a
-  rule of its own is undecided.
+  rule of its own is undecided. Upstream's 0.4.5 gave the guard a last
+  clear, the touch chip's reset pulsed when the clocks do not free the
+  bus, for the watch's FT3168 alone (`I2C_GUARD_HOLDER` in
+  `firmware/main/i2c_guard.h`): every other image, the CYD's and the
+  Touch-LCD-2's among them, keeps 0.4.4's recovery and boot clear.
 - **Sending while drawing.** A frame is drawn and then sent, one after the
   other; sending it while the next one is drawn would lift the ceiling at
   40 MHz to about 33 fps.
@@ -1585,11 +1735,37 @@ there needs the IMU's INT line wired (below).
   `--selftest-tend`'s hold-approach fail and `--selftest-seahorse-stack`
   pass; scaling only the ceilings (about x 0.62) is the third way.
   Undecided.
-- **The seahorse on a full-grown sword leaf.** The plant keeps the 1.8's
-  leaf pixels, so on the 240 px glass a leaf's grip is at y -4 to 12, and a
-  seahorse coiled there is drawn above the glass. It chose no sword leaf by
-  itself in 18 simulated hours across six tanks; the director can put it
-  there.
+- **The seahorse pops in as it settles on a post** (0.4.5's sync), the price
+  of drawing it in its piece's stack there (*What the port changes*). The
+  pieces' boxes leave 3.4% of the 320 px floor's water clear of every one
+  (39.0% on the 1.8), and OUT ROUND finds no way round with the volcano in,
+  so a seahorse heading for a post swims in its old stack, often behind the
+  pieces, and shows whole in the one frame it settles in. Counted on every
+  frame of `--selftest-sh-seen` B's 32 depth mixes of the five pieces, 2 h
+  each, with the sword plant full-grown and the seagrass at 0.6: 2.78
+  pop-ins an hour, every one a settle on a post (113 from a bed's stack, 65
+  from another piece's), and hidden on a post only in those 178 frames of
+  64 h; in B's own tanks, the plant at 0.6, 1.94 an hour. With the post rule
+  alone, before the far rim and the grown leaves went, they came 1.38 to
+  1.44 times an hour. It never pops out. As merged it popped 0.16 times an
+  hour but sat hidden on a post 4.14% of the time, in spells of up to 269 s.
+  The same happens when a piece is bought over the post it holds on a full
+  floor: it lets go, swims hidden to its next hold and shows there
+  (`--selftest-sh-seen` C stages the post's piece alone with the volcano for
+  that reason). The swims behind the pieces keep it off the glass 1.52% of
+  the time, in spells of 7.6 s at most, so B allows 2% in this world against
+  upstream's 1.5%. No test holds the pop-in rate. A pop-free way needs
+  `exit_round` to route the seahorse out over the pieces' silhouettes, not
+  round their boxes, so that its stack can change in water clear of them
+  before it reaches the post. Not built.
+- **Grown seagrass puts the seahorse's tap circle over the feed zone**, and
+  not since 0.4.5 (*The grass is taller than the glass*, above): a blade
+  with a high ceiling, grown near it, is gripped above `SH_HOLD_TOP`, y 70,
+  so a seahorse coiled there, its sprite still on the glass, has its tap
+  circle over the feed zone, where a feeding tap opens its card and drops
+  no pellet. `SH_HOLD_TOP` covers the posts and the sword leaves and lets
+  the seagrass be, as upstream has it; on every frond it would end this.
+  Undecided.
 - **EMBERS' 48 embers** (0.4.2's volcanic vent) are the same count on every
   glass, so on the CYD they stand about twice as thick as on the 1.8;
   whether they look busy wants a look on the glass.
@@ -1626,19 +1802,38 @@ there needs the IMU's INT line wired (below).
   badge and the fry's HOLD step come in fair time is a check on the glass.
 - **The crab card's COLLECT** (0.3.9.4) touches the big numbers above it on
   a 240 px card, both scaled from upstream's design.
-- **0.4.3's and 0.4.4's pages have not been on the glass**, a CYD's or a
-  Touch-LCD-2's: everything those syncs laid out is checked in the
-  simulator only - the keeper page's 22 px icon foot, the fish card's 26 px
-  buttons with their half-size sprites and the halved bowl, the TANK row's
-  pips under its arrow, the shop's area bar (8 x 2 on rows 238 and 239) and
-  the half-size crab's 2 px lift in its square, the cards over the tank,
-  VISITORS, THE FISH LAB and the paragon's reveal; and from 0.4.4 NONE and
-  its question, the reveal's buttons a row lower, the code-drawn icons on
-  the stats card and the fry's TRUST heart, the corner arrows' chevron, the
-  notices' triangle, and the festive tree in the shop, on its placement
-  page and in the water. The tank link has never run on either board: link
-  mode, the DRIFTED notice and VISITORS are checked only in the 320 x 240
-  world's pictures.
+- **0.4.3's, 0.4.4's and 0.4.5's pages have not been on the glass**, a
+  CYD's or a Touch-LCD-2's: everything those syncs laid out is checked in
+  the simulator only - the keeper page's 22 px icon foot, the fish card's
+  26 px buttons with their half-size sprites and the halved bowl, the TANK
+  row's pips under its arrow, the shop's area bar (8 x 2 on rows 238 and
+  239) and the half-size crab's 2 px lift in its square, the cards over the
+  tank, VISITORS, THE FISH LAB and the paragon's reveal; and from 0.4.4
+  NONE and its question, the reveal's buttons a row lower, the code-drawn
+  icons on the stats card and the fry's TRUST heart, the corner arrows'
+  chevron, the notices' triangle, and the festive tree in the shop, on its
+  placement page and in the water; and from 0.4.5 the SETTINGS title's
+  hold for *START OVER?* (with MY TANKS open first, a quick tap, a sliding
+  finger, and the locked glass's own hold beside it) and the seahorse's
+  three rules. The tank link has never run on either board: link mode, the
+  DRIFTED notice and VISITORS are checked only in the 320 x 240 world's
+  pictures.
+- **The page icons have not been read on the glass** (0.4.5's
+  `PT_POCKET_ICONS_PAGED`): upstream keeps them off on its pocket boards
+  until then, and the CYD's image is unpaged, as theirs are. A paged CYD
+  builds, links and passes the release check, and its pages match the
+  plain world's in the simulator (*What the port changes*), but no board
+  has shown a page whose first frame unpacks its icons. Keep releases
+  unpaged until one has.
+- **A tap in a feeding burst can open a fish's card under the
+  announcement** (0.4.5, upstream's, on every pocket board). If the keeper
+  was tapping the tank as an announcement came up, a tap off the card goes
+  on to the tank for a moment, as if the card were not there
+  (`common/touch_gate.h`, THE FEEDING BURST), so a tap on a fish opens its
+  stats card while the announcement stays up, drawn over it; before 0.4.5
+  such a tap only closed the announcement. On 320 x 240 the announcement
+  hides much of the two-column card. The next tap closes the announcement
+  first. The rule is upstream's as written, and the fork leaves it.
 - **The festive tree and the night lights** (0.4.4) have been seen in the
   simulator only. Whether a glow that covers 25 to 36% of this tank - two
   lights at the floor's ends merging with no dark water between them -
@@ -1771,23 +1966,26 @@ way:
 
 ```sh
 . "${IDF_PATH:-$HOME/.espressif/esp-idf/v5.4.1}/export.sh"
+SW="-D PT_I2C_STOCK=0 -D PT_I2C_FAULT=0 -D PT_POCKET_ICONS_PAGED=0 -D PT_BOARD_POCKET_PAGES=0 -D PT_ICONS_PACKED=1"
 idf.py -B build_wst -D SDKCONFIG=build_wst/sdkconfig \
-       -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.wst" -D PT_I2C_STOCK=0 build
+       -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.wst" $SW build
 esptool.py --chip esp32s3 -p <port> -b 921600 write_flash 0x290000 ../model/out/model_q4.bin   # the first time: the model
-idf.py -B build_wst -D SDKCONFIG=build_wst/sdkconfig -D PT_I2C_STOCK=0 -p <port> -b 921600 flash
+idf.py -B build_wst -D SDKCONFIG=build_wst/sdkconfig $SW -p <port> -b 921600 flash
 ```
 
-ESP-IDF 5.4.1, as the CYD's (*Building and flashing*); `-D PT_I2C_STOCK=0`
-brings a directory once configured as a bench control back to the patched
-driver. The first time on 5.4.1, delete `build_wst` entirely, not only its
-sdkconfig: reconfigured by 5.4.1, a 5.5 directory keeps 5.5's toolchain
-file and 5.5's sdkconfig values. The defaults only fill in what an
-sdkconfig lacks: after a defaults file changes, delete
-`build_wst/sdkconfig` before building. `PT_BOARD` names the
-image `wst_320x240`. An sdkconfig from the pull request's own build, which
-named the board `CONFIG_POCKET_TANK_BOARD_TLCD2`, keeps its board:
-`firmware/main/sdkconfig.rename` carries the old name across (and the
-CYD's old `CONFIG_POCKET_TANK_BOARD_CYD_320X240` the same way).
+ESP-IDF 5.4.1, as the CYD's (*Building and flashing*). `$SW` holds
+upstream's five switches at their defaults, as `tools/build_cyd.sh` passes
+them: CMake cache entries, so they bring a directory once configured as a
+bench control, or with the page icons, back to the plain image with the
+patched driver. The first time on 5.4.1, delete `build_wst` entirely, not
+only its sdkconfig: reconfigured by 5.4.1, a 5.5 directory keeps 5.5's
+toolchain file and 5.5's sdkconfig values. The defaults only fill in what an
+sdkconfig lacks: after a defaults file changes, delete `build_wst/sdkconfig`
+before building. `PT_BOARD` names the image `wst_320x240`. An sdkconfig from
+the pull request's own build, which named the board
+`CONFIG_POCKET_TANK_BOARD_TLCD2`, keeps its board:
+`firmware/main/sdkconfig.rename` carries the old name across (and the CYD's
+old `CONFIG_POCKET_TANK_BOARD_CYD_320X240` the same way).
 
 ## Syncing with upstream
 
