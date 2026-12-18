@@ -54,13 +54,6 @@ endif
 CFLAGS  := $(ROUNDF) $(EXTRA_CFLAGS) -O2 -std=c11 $(ARCH) -I. -I../common -I../common/llm -DSOUNDS_BIN='"../assets/sounds/sounds.bin"' -DPT_VERSION='"$(shell git describe --always --dirty --exclude='*' 2>/dev/null || echo sim)"' $(SDL_CFLAGS) \
            -Wall -Wextra -Wno-unused-parameter -MMD -MP
 LDFLAGS := $(ARCH) $(SDL_LIBS) -lm -lpthread
-# this fork, Linux: sdl2-config gave every file -D_REENTRANT, and glibc takes it for _POSIX_C_SOURCE 199506L, which
-# declares clock_gettime and CLOCK_MONOTONIC under -std=c11. SDL3's pkg-config (0.4.5) gives nothing of the kind, and
-# jelly_sim.c, selftest_libload.c and vicon_bench.c, which define no _DEFAULT_SOURCE as upstream's other files do, stop
-# compiling. With it back every file compiles as it did under SDL2 (CYD.md, "Syncing with upstream")
-ifeq ($(shell uname -s),Linux)
-CFLAGS  += -D_REENTRANT
-endif
 
 APP_SRCS  := main.c selftest_link.c advisor_llm.c persist_port_sim.c net_port_sim.c ../common/tank.c ../common/update.c ../common/wifi_nets.c ../common/advanced.c ../common/shelf.c ../common/boot_show.c ../common/advisor.c ../common/render.c ../common/backgrounds.c ../common/icons.c ../common/icons4.c ../common/progression.c ../common/setup.c ../common/audio.c ../common/notice.c ../common/sounds.c ../common/battery.c ../common/passport.c ../common/link.c ../common/tank_link.c ../common/collection.c ../common/gift.c ../common/sdgift.c ../common/llm/q4_model.c ../common/llm/word_tok.c ../common/llm/advisor_core.c
 
