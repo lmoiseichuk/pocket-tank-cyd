@@ -78,8 +78,10 @@ fi
 # compiler writes the file first, "display_port_spi.c:98:5: warning: ...",
 # so the pattern names the file before the word (the earlier
 # "warning: .*display_port_..." never matched a compiler warning).
-# "pocket-tank: " is the first line of firmware/CMakeLists.txt's own messages:
-# the IDF refused (0.4.4), a control build's warning.
+# "pocket-tank: " begins the build's own messages, firmware/CMakeLists.txt's
+# and tankcore's: the IDF refused (0.4.4), a control build's or a paged
+# build's warning, and since 0.4.5, on every build, the list of the ESP-IDF
+# components compiled for size.
 # reconfigure first, every time (2026-10-08): the image's build id is the
 # commit's (firmware/CMakeLists.txt reads `git describe` while CMake
 # configures), and CMake reconfigures by itself only when ../.git/HEAD or

@@ -28,14 +28,19 @@ and only render.c's 320 x 240 code includes icons_small.h. Every other world
 compiles upstream's icons.c and icons.h alone.
 
 Upstream's icons.c and icons.h stay as upstream generated them, byte for
-byte, and tools/gen_icons.py as upstream wrote it. Since v0.4.3 upstream's
-icons.c holds icons whose PNGs are not in assets/icons (the castle's three
-stages and the octopus), so running gen_icons.py again would drop them. This
-script makes the copies with upstream's own generator instead, run in a
-scratch directory on the resized PNGs, and writes what that made into its two
-files whole, so a second run changes nothing. At a sync: take upstream's
-icons.c and icons.h as they come, never merged by hand; then, whenever the
-sync changed the art the copies come from (a new ms_* badge among it),
+byte, and tools/gen_icons.py as upstream wrote it. They are no longer what
+gen_icons.py writes, so it is never run here: since 0.4.5 icons.h carries the
+page icons' ICON_PAGED_Q, which upstream's own tools/icons_z.py writes with
+icons_z.c and icons_pz.c (a tool the public tree does not carry), and a run
+would add an icon_shop_castle from the old assets/icons/shop_castle.png,
+which upstream's icons.c does not have. (Until 0.4.5 the reason was the
+castle's three stages and the octopus, whose PNGs upstream did not ship;
+0.4.5 ships them.) This script makes the copies with upstream's own
+generator instead, run in a scratch directory on the resized PNGs, and
+writes what that made into its two files whole, so a second run changes
+nothing. At a sync: take upstream's icons.c and icons.h as they come, never
+merged by hand; then, whenever the sync changed the art the copies come from
+(a new ms_* badge among it),
 
     python3 tools/gen_icons_small.py
 """
