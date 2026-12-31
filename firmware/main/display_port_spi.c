@@ -2,6 +2,7 @@
  * via esp_lcd over 4-wire SPI:
  *   - the 2.8" ESP32-S3 CYD (ES3C28P): ILI9341V (CONFIG_POCKET_TANK_DISPLAY_ILI9341)
  *   - the Waveshare ESP32-S3-Touch-LCD-2: ST7789T3 (CONFIG_POCKET_TANK_DISPLAY_ST7789)
+ *   - the M5Stack CoreS3 SE: ILI9342C, on the ILI9341's driver with its own init list; its backlight is the AXP2101's
  * The pins and the bench facts of how each glass is mounted (LCD_SWAP_XY,
  * LCD_MIRROR_*, LCD_BGR, LCD_INVERT, LCD_PCLK_HZ) live in board_pins.h.
  *
@@ -19,6 +20,9 @@
 #include "tank.h"
 #include "i2c_guard.h"
 #include "blackbox.h"
+#if CONFIG_POCKET_TANK_CORES3SE_320X240
+#include "cores3se_board.h"
+#endif
 #include "driver/spi_master.h"
 #include "driver/i2c_master.h"
 #include "driver/gpio.h"
@@ -66,6 +70,24 @@ static bool on_trans_done(esp_lcd_panel_io_handle_t io, esp_lcd_panel_io_event_d
     return woken == pdTRUE;
 }
 
+#if CONFIG_POCKET_TANK_CORES3SE_320X240
+/* M5GFX's list for this panel (Panel_ILI9342, from LovyanGFX): without the unlock and the gamma it looks washed out */
+#define D(...) (const uint8_t[]){ __VA_ARGS__ }, sizeof((const uint8_t[]){ __VA_ARGS__ }), 0
+static const ili9341_lcd_init_cmd_t ILI9342C_INIT[] = {
+    { 0xC8, D(0xFF, 0x93, 0x42) },
+    { 0xC0, D(0x12, 0x12) },
+    { 0xC1, D(0x03) },
+    { 0xC5, D(0xF2) },
+    { 0xB0, D(0xE0) },
+    { 0xF6, D(0x01, 0x00, 0x00) },
+    { 0xE0, D(0x00, 0x0C, 0x11, 0x04, 0x11, 0x08, 0x37, 0x89, 0x4C, 0x06, 0x0C, 0x0A, 0x2E, 0x34, 0x0F) },
+    { 0xE1, D(0x00, 0x0B, 0x11, 0x05, 0x13, 0x09, 0x33, 0x67, 0x48, 0x07, 0x0E, 0x0B, 0x2E, 0x33, 0x0F) },
+    { 0xB6, D(0x08, 0x82, 0x1D, 0x04) },
+};
+#undef D
+static void backlight_init(void) { }             /* dark since cores3se_board_init */
+static void backlight_set(uint8_t level) { cores3se_backlight(level); }
+#else
 static void backlight_init(void) {
     ledc_timer_config_t timer = { .speed_mode = LEDC_LOW_SPEED_MODE, .duty_resolution = LEDC_TIMER_8_BIT,
                                   .timer_num = BL_TIMER, .freq_hz = 5000, .clk_cfg = LEDC_AUTO_CLK };
@@ -79,6 +101,7 @@ static void backlight_set(uint8_t level) {
     ledc_set_duty(LEDC_LOW_SPEED_MODE, BL_CHANNEL, level);
     ledc_update_duty(LEDC_LOW_SPEED_MODE, BL_CHANNEL);
 }
+#endif
 
 /* MADCTL for the current flip: upright uses the bench mirrors, flipped
  * inverts both, which is a 180-degree turn of the scan. */
@@ -95,6 +118,9 @@ bool display_port_init(void) {
     i2c_master_bus_config_t bus = { .i2c_port = I2C_NUM_0, .sda_io_num = PIN_I2C_SDA, .scl_io_num = PIN_I2C_SCL,
         .clk_source = I2C_CLK_SRC_DEFAULT, .glitch_ignore_cnt = 7, .flags.enable_internal_pullup = true };
     ESP_ERROR_CHECK(i2c_new_master_bus(&bus, &s_i2c));
+#if CONFIG_POCKET_TANK_CORES3SE_320X240
+    if (!cores3se_board_init(s_i2c)) return false;   /* the panel and the touch have no supply or reset before this */
+#endif
     /* Who answers on the shared bus: the bring-up question for the codec. */
     for (int address = 0x08; address < 0x78; address++)
         if (i2c_master_probe(s_i2c, address, 20) == ESP_OK) ESP_LOGI(TAG, "i2c: device at 0x%02X", address);
@@ -103,7 +129,7 @@ bool display_port_init(void) {
     blackbox_boot_board(1);
 
     backlight_init();                               /* dark until the first frame is in */
-#if CONFIG_POCKET_TANK_WST_320X240
+#if CONFIG_POCKET_TANK_WST_320X240 || CONFIG_POCKET_TANK_CORES3SE_320X240
     /* the TF card shares the LCD's SPI lines: hold its select high so the
        card never answers a panel transfer. (this fork, 2026-10-08) Through
        gpio_config, as every other output in the tree: gpio_set_direction
@@ -132,7 +158,12 @@ bool display_port_init(void) {
         .lcd_cmd_bits = 8, .lcd_param_bits = 8 };
     ESP_ERROR_CHECK(esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)LCD_HOST, &io_cfg, &io));
     const esp_lcd_panel_dev_config_t pcfg = { .reset_gpio_num = PIN_LCD_RST,
-        .rgb_ele_order = LCD_BGR ? LCD_RGB_ELEMENT_ORDER_BGR : LCD_RGB_ELEMENT_ORDER_RGB, .bits_per_pixel = 16 };
+        .rgb_ele_order = LCD_BGR ? LCD_RGB_ELEMENT_ORDER_BGR : LCD_RGB_ELEMENT_ORDER_RGB, .bits_per_pixel = 16,
+#if CONFIG_POCKET_TANK_CORES3SE_320X240
+        .vendor_config = (void *)&(const ili9341_vendor_config_t){ .init_cmds = ILI9342C_INIT,
+            .init_cmds_size = sizeof ILI9342C_INIT / sizeof ILI9342C_INIT[0] },
+#endif
+    };
     ESP_ERROR_CHECK(new_panel(io, &pcfg, &s_panel));
     ESP_ERROR_CHECK(esp_lcd_panel_reset(s_panel));  /* no reset pin (-1): the driver sends the software reset */
     ESP_ERROR_CHECK(esp_lcd_panel_init(s_panel));

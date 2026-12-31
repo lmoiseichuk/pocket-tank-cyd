@@ -1987,6 +1987,34 @@ the pull request's own build, which named the board
 `firmware/main/sdkconfig.rename` carries the old name across (and the CYD's
 old `CONFIG_POCKET_TANK_BOARD_CYD_320X240` the same way).
 
+## The M5Stack CoreS3 SE
+
+A third 320 x 240 board, the
+[CoreS3 SE](https://docs.m5stack.com/en/core/CoreS3-SE): an ESP32-S3 with
+16 MB flash and 8 MB quad PSRAM, an ILI9342C panel, a FT6336U touch panel, an
+AXP2101 power chip with a battery, and an AW88298 amplifier. It has no IMU, so
+the settings page's SCREEN tile turns the picture.
+
+It draws 12 to 16 frames a second, with a 33 ms flush at 40 MHz, and a
+decision takes 5.8 s.
+
+It shares `CONFIG_POCKET_TANK_320X240` with the other two boards. What is its
+own:
+
+- **Power and resets** (`cores3se_board.c`). The backlight is a supply of the
+  AXP2101's, and the touch, panel and amplifier resets are on an AW9523B, so
+  both chips are set up before the panel. `battery_port_trim_rails` does
+  nothing here: the supplies it switches off on the AMOLED feed the backlight
+  and the amplifier on this board. The charger keeps M5Stack's own settings.
+- **Sound** (`codec_port_aw88298.c`). The amplifier takes I2S directly, with
+  no codec, and is held in reset between sounds. The volume starts at 70%.
+- **Sleep.** Lightsleep, as the CYD's. A short press of the power key sleeps
+  the tank, and a touch wakes it.
+
+Its defaults are `firmware/sdkconfig.defaults.cores3se`. Build and flash it as
+the Touch-LCD-2 is (*Building and flashing*, above), with `build_cores3se` for
+`build_wst` and `sdkconfig.defaults.cores3se` for `sdkconfig.defaults.wst`.
+
 ## Syncing with upstream
 
 The fork takes upstream's releases by merging them and means to send

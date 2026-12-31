@@ -12,6 +12,7 @@
 > - on the CYD, no updates over Wi-Fi, no battery page, no PWR key, no clock chip and no crew's tanks
 > - the simulator's 320 x 240 world, `make -C sim 320X240=1`, and `make -C sim check-all` across all seven
 > - a second 320 x 240 board, `CONFIG_POCKET_TANK_WST_320X240`: the Waveshare ESP32-S3-Touch-LCD-2 (adampog's), sharing `CONFIG_POCKET_TANK_320X240` with the CYD - the pages, the SLEEP row and the dark
+> - a third, `CONFIG_POCKET_TANK_CORES3SE_320X240`: the M5Stack CoreS3 SE, with sound, a battery and a power key
 >
 > Using it, building and flashing it, and syncing the fork with upstream:
 > **[CYD.md](CYD.md)**.

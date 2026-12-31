@@ -1,0 +1,17 @@
+# The M5Stack CoreS3 SE: layered over sdkconfig.defaults, as the CYD's file is.
+# 16 MB flash, 8 MB quad PSRAM, an ILI9342C and a FT6336U, an AXP2101 with a
+# battery and an AW88298 amplifier. No IMU.
+#
+#   idf.py -B build_cores3se -D SDKCONFIG=build_cores3se/sdkconfig \
+#          -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.cores3se" build
+CONFIG_POCKET_TANK_CORES3SE_320X240=y
+CONFIG_POCKET_TANK_DISPLAY_SH8601=n
+CONFIG_POCKET_TANK_DISPLAY_ILI9341=y
+CONFIG_POCKET_TANK_TOUCH_FT3168=y
+CONFIG_POCKET_TANK_AUDIO_ES8311=y
+CONFIG_POCKET_TANK_IMU_QMI8658=n
+CONFIG_POCKET_TANK_IMU_MPU6050=n
+CONFIG_SPIRAM_MODE_QUAD=y
+CONFIG_SPIRAM_SPEED_80M=y
+# Sleep goes dark and light-sleeps: a touch or the power key wakes it.
+CONFIG_POCKET_TANK_SLEEP_LIGHT=y

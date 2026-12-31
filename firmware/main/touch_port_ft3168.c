@@ -439,7 +439,13 @@ static bool panel_read(uint16_t *x, uint16_t *y) {
     return true;
 }
 
-#if CONFIG_POCKET_TANK_CYD_320X240
+#if CONFIG_POCKET_TANK_CYD_320X240 || CONFIG_POCKET_TANK_CORES3SE_320X240
+#if CONFIG_POCKET_TANK_CORES3SE_320X240   /* its FT6336U reports in the panel's own landscape frame */
+#define TOUCH_SWAP_XY  0
+#define TOUCH_MIRROR_X 0
+#define TOUCH_MIRROR_Y 0
+#define TOUCH_TURN_180 0
+#else
 /* The CYD's FT6336G (the same FT5x06 register family) on the shared bus, with
  * its reset on GPIO18. The driver's swap_xy turns its portrait report
  * landscape; what is left for touch_port_poll is a 180-degree turn, found on
@@ -450,6 +456,7 @@ static bool panel_read(uint16_t *x, uint16_t *y) {
 #define TOUCH_MIRROR_X 0
 #define TOUCH_MIRROR_Y 1
 #define TOUCH_TURN_180 1
+#endif
 
 static bool ft6336_init(void) {
     esp_lcd_panel_io_handle_t io;
@@ -490,7 +497,7 @@ static bool cst816d_init(void) {
 }
 #endif
 bool touch_port_init(void) {
-#if CONFIG_POCKET_TANK_CYD_320X240   /* (this fork) the 320x240 boards' own controllers */
+#if CONFIG_POCKET_TANK_CYD_320X240 || CONFIG_POCKET_TANK_CORES3SE_320X240   /* (this fork) the 320x240 boards' own controllers */
     return ft6336_init();
 #elif CONFIG_POCKET_TANK_WST_320X240
     return cst816d_init();
@@ -1686,9 +1693,9 @@ void touch_port_swallow(void) { s_swallow = true; }
  * armed as the CYD's GPIO17 is. */
 int touch_port_wake_gpio(void) {
     static bool configured;
-    if (!s_tp) return -1;
+    if (!s_tp || PIN_TP_INT < 0) return -1;      /* no line of its own (the CoreS3 SE): the dark's reads find the finger */
     if (!configured) {
-        gpio_config_t io = { .pin_bit_mask = 1ULL << PIN_TP_INT, .mode = GPIO_MODE_INPUT,
+        gpio_config_t io = { .pin_bit_mask = 1ULL << (PIN_TP_INT < 0 ? 0 : PIN_TP_INT), .mode = GPIO_MODE_INPUT,
                              .pull_up_en = GPIO_PULLUP_ENABLE, .pull_down_en = GPIO_PULLDOWN_DISABLE };
         configured = gpio_config(&io) == ESP_OK;
         if (!configured) return -1;

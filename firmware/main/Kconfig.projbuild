@@ -15,6 +15,9 @@ menu "pocket-tank"
         config POCKET_TANK_WST_320X240
             bool "Waveshare ESP32-S3-Touch-LCD-2 at 320x240: ST7789T3 + CST816D"
             select POCKET_TANK_320X240
+        config POCKET_TANK_CORES3SE_320X240
+            bool "M5Stack CoreS3 SE at 320x240: ILI9342C + FT6336U"
+            select POCKET_TANK_320X240
     endchoice
     config POCKET_TANK_320X240
         bool
@@ -29,8 +32,8 @@ menu "pocket-tank"
             entries above select it, and tankcore's CMakeLists hands it to
             common/.
     config POCKET_TANK_DISPLAY_ILI9341
-        bool "Drive the CYD's ILI9341 over SPI, backlight PWM on GPIO45"
-        depends on POCKET_TANK_CYD_320X240
+        bool "Drive the CYD's ILI9341, or the CoreS3 SE's ILI9342C, over SPI"
+        depends on POCKET_TANK_CYD_320X240 || POCKET_TANK_CORES3SE_320X240
         default n
     config POCKET_TANK_DISPLAY_ST7789
         bool "Drive the Touch-LCD-2's ST7789T3 over SPI, backlight PWM"

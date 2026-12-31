@@ -1047,7 +1047,7 @@ static void run(tank_t *t, char *line) {
 #ifndef TANK_P4   /* (the big screens keep no black box in 0.4.3: blackbox.h) */
     } else if (!strcmp(c, "blackbox")) {             /* blackbox [all] | blackbox recover | blackbox test rwdt|panic|iwdt: THE BLACK BOX (0.4.3, blackbox.h) */
         if (argc > 2 && !strcmp(argv[1], "test")) device_blackbox_test(argv[2]);
-#if CONFIG_POCKET_TANK_320X240   /* (this fork) no PMIC to read back on the 320 x 240 boards: the recovery answers by its lines (i2c_guard.c pmic_read) */
+#if CONFIG_POCKET_TANK_320X240 && !CONFIG_POCKET_TANK_CORES3SE_320X240   /* (this fork) no PMIC to read back on the 320 x 240 boards: the recovery answers by its lines (i2c_guard.c pmic_read) */
         else if (argc > 1 && !strcmp(argv[1], "recover")) ESP_LOGI(TAG, "I2C bus recovery by hand: %s", i2c_guard_recover("by hand (director)") ? "both lines free after it (no PMIC on this board to read back)" : "a line still held (the recovery's line says)");
 #else
         else if (argc > 1 && !strcmp(argv[1], "recover")) ESP_LOGI(TAG, "I2C bus recovery by hand: the PMIC read %s", i2c_guard_recover("by hand (director)") ? "answered" : "failed (or a line is still held: the recovery's line says)");

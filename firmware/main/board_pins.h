@@ -149,6 +149,37 @@
  * the CST816D is not reset by a slice, as a floating FT6336 reset could be
  * on the CYD. No amplifier: there is no codec. */
 #define BOARD_DARK_HELD_PINS PIN_LCD_BL, PIN_SD_CS
+#elif CONFIG_POCKET_TANK_CORES3SE_320X240
+/* The M5Stack CoreS3 SE: an ILI9342C, landscape as it is made, and a FT6336U
+ * that reports in the same frame. The resets, the backlight and the amplifier
+ * are on the AXP2101 and the AW9523B (cores3se_board.c). */
+#define PIN_LCD_CS        3
+#define PIN_LCD_DC        35       /* the TF card's MISO too: the panel is write-only */
+#define PIN_LCD_SCLK      36
+#define PIN_LCD_MOSI      37
+#define PIN_LCD_MISO      -1
+#define PIN_LCD_RST       -1
+#define PIN_SD_CS         4        /* held high: the card stays off the panel's bus */
+#define LCD_PCLK_HZ       (40 * 1000 * 1000)
+#define LCD_SWAP_XY       false
+#define LCD_MIRROR_X      false
+#define LCD_MIRROR_Y      false
+#define LCD_BGR           true
+#define LCD_INVERT        true
+#define PIN_I2C_SDA       12
+#define PIN_I2C_SCL       11
+#define PIN_TP_RST        -1
+#define PIN_TP_INT        -1       /* behind the AW9523B: the port polls */
+#define I2C_ADDR_FT6336   0x38
+#define PANEL_W           320
+#define PANEL_H           240
+/* audio: an AW88298 amplifier straight on I2S, no codec and no MCLK */
+#define PIN_I2S_MCLK      -1
+#define PIN_I2S_BCLK      34
+#define PIN_I2S_WS        33
+#define PIN_I2S_DOUT      13
+#define PIN_AMP_EN        GPIO_NUM_NC
+#define BOARD_DARK_HELD_PINS PIN_SD_CS
 #else
 #define PIN_LCD_CS        12
 #define PIN_LCD_PCLK      11
