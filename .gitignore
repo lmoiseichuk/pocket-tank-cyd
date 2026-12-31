@@ -21,6 +21,7 @@ firmware/managed_components/
 firmware/build_qemu/
 firmware/build_cyd/
 firmware/build_wst/
+firmware/build_cores3se/
 firmware/build-round/
 firmware/build-watch/
 firmware/build-square/

@@ -35,7 +35,7 @@ static const char *TAG = "audio";
 #define PIN_I2S_WS    P4_PIN_I2S_WS
 #define PIN_I2S_DOUT  P4_PIN_I2S_DOUT
 #define PIN_AMP_EN    P4_PIN_AMP_EN
-#elif CONFIG_POCKET_TANK_CYD_320X240   /* (this fork) the CYD names its own in board_pins.h */
+#elif CONFIG_POCKET_TANK_CYD_320X240 || CONFIG_POCKET_TANK_CORES3SE_320X240   /* (this fork) these name their own in board_pins.h */
 #else
 #define PIN_I2S_MCLK  (board_is_square() ? S_PIN_I2S_MCLK : board_is_175() ? B_PIN_I2S_MCLK : 16)   /* the square: 16 is its PWR key sense; the 1.75: 42 */
 #define PIN_I2S_BCLK  (board_is_watch() ? W_PIN_I2S_BCLK : 9)
@@ -60,8 +60,13 @@ static TaskHandle_t       s_task;
 static bool s_ok, s_up;
 static volatile bool s_sleep_req, s_warm_req;
 static int64_t s_quiet_since;
-static int s_volume = 100;                   /* percent (0.4: the settings slider), 0 = off */
-static int s_saved_volume = 100;             /* ... as last read from or written to NVS (audio_port_restore_volume) */
+#if CONFIG_POCKET_TANK_CORES3SE_320X240        /* its speaker is loud at 100: start at half the level (70 % = -6 dB) */
+#define VOLUME_DEFAULT 70
+#else
+#define VOLUME_DEFAULT 100
+#endif
+static int s_volume = VOLUME_DEFAULT;                   /* percent (0.4: the settings slider), 0 = off */
+static int s_saved_volume = VOLUME_DEFAULT;             /* ... as last read from or written to NVS (audio_port_restore_volume) */
 static int16_t s_buf[BLOCK];
 /* cold-start settle, tunable live (director `snd settle <codec ms> <amp ms>`,
    `snd idle <s>`) until the bench says what the DAC and the NS4150B need */
@@ -79,6 +84,8 @@ static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 #ifdef TANK_TAB5_HW
 extern void display_port_tab5_speaker(bool on);
 static void amp(bool on) { display_port_tab5_speaker(on); }
+#elif CONFIG_POCKET_TANK_CORES3SE_320X240   /* the amplifier is the codec port's, reset and all (codec_port_aw88298.c) */
+static void amp(bool on) { (void)on; }
 #else
 /* (this fork) the amplifier's enable, at the board's own "on" level (AMP_EN_ON: on upstream's boards 1, as it always was) */
 static void amp(bool on) { gpio_set_level(PIN_AMP_EN, on ? AMP_EN_ON : !AMP_EN_ON); }
@@ -198,7 +205,7 @@ bool audio_port_init(i2c_master_bus_handle_t bus) {
     size_t bank_bytes = (size_t)(_binary_sounds_bin_end - _binary_sounds_bin_start);
     if (bank_bytes != SND_BANK_BYTES) { ESP_LOGW(TAG, "bank is %u bytes, sounds.h says %u: rebuild (tools/make_sounds.py build) - silent", (unsigned)bank_bytes, (unsigned)SND_BANK_BYTES); return false; }
     if (!codec_port_present()) { ESP_LOGW(TAG, "no ES8311: silent"); return false; }
-#ifndef TANK_TAB5_HW
+#if !defined(TANK_TAB5_HW) && !CONFIG_POCKET_TANK_CORES3SE_320X240
 #if AMP_EN_ON
     gpio_config_t io = { .pin_bit_mask = 1ULL << PIN_AMP_EN, .mode = GPIO_MODE_OUTPUT, .pull_down_en = GPIO_PULLDOWN_ENABLE };
 #else   /* (this fork) an amplifier enabled low, the CYD's: off before the pin becomes an output, so it never drives ON for a

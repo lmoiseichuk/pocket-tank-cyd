@@ -172,6 +172,10 @@ bool battery_port_init(i2c_master_bus_handle_t bus) {
         blackbox_boot_pmic(regs, ok);
     }
 #endif
+#if CONFIG_POCKET_TANK_CORES3SE_320X240          /* the charger stays as M5Stack set it: the rates below are other boards' cells */
+    ESP_LOGI("battery", "AXP2101 fuel gauge up");
+    return true;
+#endif
     /* charge current: the PMIC's default read back as code 0x11, past the
      * 1000 mA (code 16) top of the table - several C for the 200 mAh 302530
      * cell on this board. 0.5C = 100 mA (code 4; codes 0-8 are 25 mA steps)
@@ -388,6 +392,9 @@ bool battery_port_set_rail(const char *name, bool on) {
 }
 /* boot: everything with no consumer off, plus ALDO1 (audio analog, unused) */
 void battery_port_trim_rails(void) {
+#if CONFIG_POCKET_TANK_CORES3SE_320X240          /* the list below is the AMOLED's unused rails: here they feed the backlight and more */
+    return;
+#endif
     static const char *off[] = { "dcdc2", "dcdc3", "dcdc4", "aldo1", "aldo2", "aldo3", "aldo4", "bldo1", "bldo2", "cpusldo", "dldo1", "dldo2" };
     int n = 0;
     for (size_t i = 0; i < sizeof off / sizeof off[0]; i++) {

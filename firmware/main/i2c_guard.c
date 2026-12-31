@@ -96,7 +96,7 @@ static bool timed_out(esp_err_t e) {
 /* the PMIC asked for a register (its status, REG 00): a real read through the driver's checks, not the probe (which
    skips the bus-busy check). Not tried while a line is still held: it could only fail. 1: answered, 0: failed */
 static int pmic_read(void) {
-#if CONFIG_POCKET_TANK_320X240
+#if CONFIG_POCKET_TANK_320X240 && !CONFIG_POCKET_TANK_CORES3SE_320X240
     /* (this fork) THE 320 x 240 BOARDS HAVE NO PMIC - no AXP2101 at 0x34 on the CYD or the Touch-LCD-2 - so this read
        found nobody: every recovery logged "the PMIC read FAILED", the bus freed or not, and the director's `blackbox
        recover` said failed. 2: not asked. The recovery's line says so, and its answer is the lines, true when both are
@@ -110,7 +110,7 @@ static int pmic_read(void) {
     return s_bus && __real_i2c_master_probe(s_bus, 0x34, 20) == ESP_OK;   /* (before the PMIC's own device is made: boot) */
 #endif
 }
-#if CONFIG_POCKET_TANK_320X240   /* (this fork) what the recovery's line says of the read (pmic_read, above) */
+#if CONFIG_POCKET_TANK_320X240 && !CONFIG_POCKET_TANK_CORES3SE_320X240   /* (this fork) what the recovery's line says of the read (pmic_read, above) */
 #define PMIC_READ_SAID(p) ((p) > 1 ? "not tried (no PMIC on this board)" : "not tried (a line still held)")
 #else
 #define PMIC_READ_SAID(p) ((p) > 0 ? "answered" : (p) == 0 ? "FAILED" : "not tried (a line still held)")
